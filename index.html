@@ -4,12 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Gothic+A1:wght@300;400;500;600&display=swap" rel="stylesheet">
 <title>지방세 실무 계산기 · LOCAL TAX</title>
 <meta name="description" content="취득세·자동차세·등록면허세·재산세·가산세를 2026년 지방세법 기준으로 계산합니다. 공시가격 자동조회, 감면·연납·일할계산까지 반영한 지방세 실무 계산 도구.">
 <meta name="build" content="2026.12.30">
-  <meta name="theme-color" content="#F5F4F0">
+  <meta name="theme-color" content="#EEEAE2">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- 링크 미리보기 (카톡·슬랙·메신저) -->
@@ -26,121 +25,155 @@
 <meta name="twitter:title" content="LOCAL TAX · 지방세 실무 계산기">
 <meta name="twitter:description" content="취득세 · 자동차세 · 등록면허세 · 재산세 · 가산세 — 2026년 지방세법 기준 실무 계산 도구">
 <meta name="twitter:image" content="https://gagalady2026.github.io/gagalady2026/og.png">
-<link rel="stylesheet" href="styles.css?v=20261230r">
+<link rel="stylesheet" href="styles.css?v=20261230">
 </head>
 <body>
 <div class="wrap">
   <!-- ============ 랜딩 ============ -->
   <div id="landing">
-    <header class="lp-head">
-      <span class="lp-brand"><img class="lp-mark" src="logo.png" alt="LEEDONGJOON">이동준</span>
-      <span class="lp-top">
-        <span class="lp-year">2026</span>
-        <button type="button" class="search-btn" onclick="openPalette()">Search <kbd>⌘K</kbd></button>
-      </span>
-    </header>
-
-    <main class="lp-main">
-      <div class="lp-intro">
-        <div>
-          <h1 class="lp-word">LOCAL TAX</h1>
-          <p class="lp-lede">복잡한 지방세를,<br>조금 더 명확하게.</p>
-        </div>
+    <!-- 01 · COVER -->
+    <section class="lp-cover">
+      <div class="lp-cover-top">
+        <span class="lp-brand"><img class="lp-mark" src="logo.png" alt="LEEDONGJOON">이동준 · Local Tax Tools</span>
+        <span class="lp-top-right">
+          <span class="lp-year">2026</span>
+          <button class="lp-search" onclick="openPalette()">Search <em>⌘K</em></button>
+        </span>
+      </div>
+      <div class="lp-cover-mid">
+        <h1 class="lp-word">LOCAL<span>TAX</span></h1>
+        <p class="lp-lede">복잡한 지방세를,<br>조금 더 명확하게.</p>
         <p class="lp-desc">공시가격 · 시가표준액과 현행 세율을 기준으로<br>예상 세액과 산출 근거를 확인합니다.</p>
       </div>
-      <div class="lp-index">
-        <nav aria-label="주요 세목">
-        <button type="button" class="ix-row" onclick="enter('chwi','car')">
-          <span class="ix-no">01</span>
-          <span class="ix-main"><span class="ix-ko">취득세</span><span class="ix-desc">자동차 · 기계장비 · 이륜자동차</span></span>
-          <span class="ix-en">Acquisition Tax</span>
-          <span class="ix-arrow" aria-hidden="true">↗</span>
-        </button>
-        <button type="button" class="ix-row" onclick="enter('auto')">
-          <span class="ix-no">02</span>
-          <span class="ix-main"><span class="ix-ko">자동차세</span><span class="ix-desc">보유 · 매수 · 매도 · 연납</span></span>
-          <span class="ix-en">Automobile Tax</span>
-          <span class="ix-arrow" aria-hidden="true">↗</span>
-        </button>
-        <button type="button" class="ix-row" onclick="enter('jae')">
-          <span class="ix-no">03</span>
-          <span class="ix-main"><span class="ix-ko">재산세</span><span class="ix-desc">주택 예상세액 · 공시가격 자동조회</span></span>
-          <span class="ix-en">Property Tax</span>
-          <span class="ix-arrow" aria-hidden="true">↗</span>
-        </button>
-        <button type="button" class="ix-row" onclick="enter('deung')">
-          <span class="ix-no">04</span>
-          <span class="ix-main"><span class="ix-ko">등록면허세</span><span class="ix-desc">부동산 · 법인 · 기계장비 · 자동차 등록</span></span>
-          <span class="ix-en">Registration Licence Tax</span>
-          <span class="ix-arrow" aria-hidden="true">↗</span>
-        </button>
-        </nav>
-        <nav class="lp-tools" aria-label="보조 도구">
-          <button type="button" onclick="enter('gozi')"><b>체납가산세</b><span>고지 후 체납</span></button>
-          <button type="button" onclick="enter('shingo')"><b>신고가산세</b><span>신고 지연 · 누락</span></button>
-          <button type="button" onclick="enter('faq')"><b>지방세 안내</b><span>납기와 계산 기준</span></button>
-        </nav>
+      <div class="lp-cover-foot">
+        <span class="lp-scroll">SCROLL TO EXPLORE <em>↓</em></span>
+        <span class="lp-sign">calm. precise. useful.</span>
       </div>
-    </main>
+    </section>
 
-    <footer class="lp-foot">
-      <p>2026 시가표준액 · 지방세법 기준<br>공시가격 · 시가표준액 데이터 반영 · 계산 과정과 적용 근거 제공</p>
-      <p>최종 신고 · 납부 세액은 과세기관 및 <a href="https://www.wetax.go.kr" target="_blank" rel="noopener">위택스</a>에서 확인하세요.<br>LEEDONGJOON · 지방세 실무</p>
-    </footer>
+    <!-- 02 · PRIMARY TAXES -->
+    <section class="lp-index">
+      <div class="lp-sec-h"><span>Primary Taxes</span><em>주요 세목</em></div>
+      <div class="lp-grid">
+        <a class="lp-block w7" onclick="enter('chwi','car')">
+          <span class="lb-no">01</span>
+          <span class="lb-ko">취득세</span>
+          <span class="lb-en">Acquisition Tax</span>
+          <span class="lb-desc">자동차 · 기계장비 · 이륜자동차</span>
+          <span class="lb-arrow">↗</span>
+        </a>
+        <a class="lp-block w5" onclick="enter('auto')">
+          <span class="lb-no">02</span>
+          <span class="lb-ko">자동차세</span>
+          <span class="lb-en">Automobile Tax</span>
+          <span class="lb-desc">보유 · 매수 · 매도 · 연납</span>
+          <span class="lb-arrow">↗</span>
+        </a>
+        <a class="lp-block w5" onclick="enter('jae')">
+          <span class="lb-no">03</span>
+          <span class="lb-ko">재산세</span>
+          <span class="lb-en">Property Tax</span>
+          <span class="lb-desc">주택 예상세액 · 공시가격 자동조회</span>
+          <span class="lb-arrow">↗</span>
+        </a>
+        <a class="lp-block w7" onclick="enter('deung')">
+          <span class="lb-no">04</span>
+          <span class="lb-ko">등록면허세</span>
+          <span class="lb-en">Registration Licence Tax</span>
+          <span class="lb-desc">부동산 · 법인 · 기계장비 · 자동차 등록</span>
+          <span class="lb-arrow">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 03 · TOOLS & GUIDES -->
+    <section class="lp-tools">
+      <div class="lp-sec-h"><span>Tools &amp; Guides</span><em>보조 도구</em></div>
+      <div class="lp-tool-row">
+        <a class="lp-tool" onclick="enter('gozi')"><span class="lt-ko">체납가산세</span><span class="lt-desc">고지 후 체납</span></a>
+        <a class="lp-tool" onclick="enter('shingo')"><span class="lt-ko">신고가산세</span><span class="lt-desc">신고 지연 · 누락</span></a>
+        <a class="lp-tool" onclick="enter('faq')"><span class="lt-ko">지방세 안내</span><span class="lt-desc">납기와 계산 기준</span></a>
+      </div>
+    </section>
+
+    <!-- 04 · ABOUT -->
+    <section class="lp-about">
+      <div class="lp-sec-h"><span>About the Calculator</span><em>적용 기준</em></div>
+      <ul class="lp-about-list">
+        <li>2026 법령 기준</li>
+        <li>공시가격 · 시가표준액 데이터 반영</li>
+        <li>계산 과정과 적용 근거 제공</li>
+      </ul>
+      <p class="lp-about-note">최종 신고 · 납부 세액은 과세기관 및 <a href="https://www.wetax.go.kr" target="_blank" rel="noopener">위택스</a>에서 확인하세요.</p>
+    </section>
+
+    <!-- 05 · FOOTER -->
+    <div class="lp-foot">
+      <span class="lp-foot-sign">LEEDONGJOON · 지방세 실무</span>
+      <span class="lp-foot-ver">2026 시가표준액 · 지방세법 기준</span>
+    </div>
   </div>
 
+  <div id="app" class="hidden">
+  <header class="head">
+    <button class="kicker" onclick="goHome()" style="border:0;background:none;padding:0;cursor:pointer;font-family:inherit;text-align:left;"><img class="brandmark" src="logo.png" alt="이동준">LOCAL TAX</button>
+    <button class="btn sm" onclick="openPalette()" style="position:absolute;top:26px;right:0;">Search <span style="color:var(--muted);font-weight:500">⌘K</span></button>
+  </header>
+
   <div id="palette" onclick="if(event.target.id==='palette')closePalette()">
-    <div class="pal-box" role="dialog" aria-modal="true" aria-label="검색">
+    <div class="pal-box">
       <div class="pal-top">
-        <input id="pal-input" type="search" aria-label="검색어" placeholder="기능·차명·기종·FAQ 검색 (예: 이륜, 그랜저, 다자녀, 체납)" oninput="palRender()" autocomplete="off">
+        <span></span>
+        <input id="pal-input" placeholder="기능·차명·기종·FAQ 검색 (예: 이륜, 그랜저, 다자녀, 체납)" oninput="palRender()" autocomplete="off">
         <span class="kbd">Esc</span>
       </div>
       <div class="pal-list" id="pal-list"></div>
     </div>
   </div>
 
-  <div id="app" class="hidden">
-  <header class="head">
-    <button type="button" class="brand" onclick="goHome()" aria-label="처음으로"><img class="brandmark" src="logo.png" alt="이동준"><span>LOCAL TAX</span></button>
-    <button type="button" class="search-btn" onclick="openPalette()">Search <kbd>⌘K</kbd></button>
-  </header>
-
-
-  <div class="tabs" id="tabs" role="tablist" aria-label="세목">
+  <div class="tabbar">
+    <button class="tabbar-now" onclick="toggleTabs()" aria-expanded="false" id="tabbar-btn">
+      <span id="tabnow">취득세</span><em>세목 변경</em>
+    </button>
+  <div class="tabs" id="tabs" role="tablist" hidden>
     <div class="tabs-main">
-      <button type="button" class="tab" id="t-chwi" role="tab" aria-selected="true" aria-controls="m-chwi" onclick="sw('chwi')">취득세</button>
-      <button type="button" class="tab" id="t-auto" role="tab" aria-selected="false" aria-controls="m-auto" onclick="sw('auto')">자동차세</button>
-      <button type="button" class="tab" id="t-jae" role="tab" aria-selected="false" aria-controls="m-jae" onclick="sw('jae')">재산세</button>
-      <button type="button" class="tab" id="t-deung" role="tab" aria-selected="false" aria-controls="m-deung" onclick="sw('deung')">등록면허세</button>
+      <button class="tab" id="t-chwi" role="tab" aria-selected="true" onclick="sw('chwi')">취득세</button>
+      <button class="tab" id="t-auto" role="tab" aria-selected="false" onclick="sw('auto')">자동차세</button>
+      <button class="tab" id="t-deung" role="tab" aria-selected="false" onclick="sw('deung')">등록면허세</button>
+      <button class="tab" id="t-jae" role="tab" aria-selected="false" onclick="sw('jae')">재산세</button>
     </div>
     <div class="tabs-sub">
-      <button type="button" class="tab tab-s" id="t-gozi" role="tab" aria-selected="false" aria-controls="m-gozi" onclick="sw('gozi')">체납가산세</button>
-      <button type="button" class="tab tab-s" id="t-shingo" role="tab" aria-selected="false" aria-controls="m-shingo" onclick="sw('shingo')">신고가산세</button>
-      <button type="button" class="tab tab-s" id="t-faq" role="tab" aria-selected="false" aria-controls="m-faq" onclick="sw('faq')">안내</button>
+      <button class="tab tab-s" id="t-gozi" role="tab" aria-selected="false" onclick="sw('gozi')">체납가산세</button>
+      <button class="tab tab-s" id="t-shingo" role="tab" aria-selected="false" onclick="sw('shingo')">신고가산세</button>
+      <button class="tab tab-s" id="t-faq" role="tab" aria-selected="false" onclick="sw('faq')">안내</button>
     </div>
+  </div>
   </div>
 
   <!-- ============ 취득세 (대상별 챕터) ============ -->
   <div id="m-chwi">
-    <div class="tax-head"><div><h1 class="th-ko">취득세</h1><p class="th-basis">자동차 · 기계장비 · 이륜자동차의 취득가액을 기준으로 취득세를 계산합니다.</p></div>
-      <div class="seg" id="c-target" aria-label="취득 대상">
+    <div class="card" style="padding:0;margin-bottom:64px;">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <label class="lbl" style="margin:0">취득 대상</label>
+        <div class="seg" id="c-target">
           <button data-v="car" aria-pressed="true" onclick="pick('c-target','car',onTarget)">자동차</button>
           <button data-v="machine" aria-pressed="false" onclick="pick('c-target','machine',onTarget)">기계장비</button>
           <button data-v="moto" aria-pressed="false" onclick="pick('c-target','moto',onTarget)">이륜자동차</button>
         </div>
+      </div>
     </div>
 
-    <div class="card hidden" id="recent-card">
+    <div class="card hidden" id="recent-card" style="padding:14px 16px;margin-bottom:16px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h2 style="margin:0;">최근 계산 기록</h2>
         <button class="btn sm" onclick="clearRecent()">전체 삭제</button>
       </div>
-      <div id="recent-list" style="margin-top:16px"></div>
+      <div id="recent-list" style="margin-top:10px;"></div>
     </div>
 
     <!-- 준비 중 안내 (기계장비·이륜차) -->
-    <div id="target-soon" class="card hidden">
-      <div id="soon-title">준비 중</div>
+    <div id="target-soon" class="card hidden" style="text-align:center;padding:40px 22px;">
+      <div style="font-size:15px;font-weight:800;margin-bottom:8px;" id="soon-title">준비 중</div>
       <div class="hint" id="soon-desc" style="margin:0;">이 대상의 취득세 계산은 준비 중입니다.</div>
     </div>
 
@@ -148,10 +181,11 @@
     <div id="target-car">
     <div class="grid2">
       <div class="card">
+        <div class="tax-head"><div class="tax-crumb">LOCAL TAX / <b>취득세</b></div><span class="th-en">Acquisition Tax</span><span class="th-ko">취득세</span><span class="th-basis">자산을 취득할 때 취득가액을 기준으로 취득세를 계산합니다.</span><div class="tax-glyph"><svg viewBox="0 0 64 64" fill="none" stroke="var(--sage)" stroke-width="1.5"><rect x="12" y="12" width="30" height="30"/><rect x="22" y="22" width="30" height="30"/></svg></div></div>
 
         
         
-        <div class="form-intro"><h2>취득 정보</h2></div>
+        <div class="form-intro"><h2>취득 정보</h2><span>01 — 기본 사항</span></div>
         <div class="field"><label class="lbl">취득 유형</label>
           <div class="seg" id="c-type">
             <button data-v="new" aria-pressed="true" onclick="pick('c-type','new',cCalc)">신차(신규등록)</button>
@@ -161,7 +195,7 @@
 
         <div class="field"><label class="lbl">취득일 <span class="tip" tabindex="0" data-tip="잔금 지급일 또는 등록일. 이 날부터 60일 이내에 신고·납부해야 가산세가 없습니다.">?</span></label>
           <input type="date" id="c-acqdate" oninput="cCalc()">
-          <div class="hint">신고·납부일은 <b>오늘</b>로 계산합니다. 취득일이 60일을 넘겼으면 가산세가 자동으로 붙습니다.</div>
+          <div class="hint" style="margin-top:3px">신고·납부일은 <b>오늘</b>로 계산합니다. 취득일이 60일을 넘겼으면 가산세가 자동으로 붙습니다.</div>
         </div>
 
         <div class="field"><label class="lbl">차종</label>
@@ -186,8 +220,8 @@
         <!-- 신규: 공급가액 -->
         <div class="field" id="c-new-box">
           <label class="lbl">취득가액 (과세표준) <span class="tip" tabindex="0" data-tip="세금계산서·제작증(수입은 수입신고필증)의 '공급가액'(부가가치세 제외)을 넣으세요. 계약서 금액이 부가세 포함이면 아래 '부가세 포함가'를 선택하면 자동으로 나눠줍니다.">?</span></label>
-          <div class="money-wrap"><input type="text" id="c-supply" inputmode="numeric" placeholder="0" oninput="fmt(this);cCalc()"><span class="won">원</span></div>
-          <div class="seg" id="c-vat" style="margin-top:16px">
+          <div class="money-wrap"><input type="text" id="c-supply" inputmode="numeric" placeholder="0" oninput="fmt(this);cCalc()"><span class="won">원</span><div class="tax-glyph"><svg viewBox="0 0 64 64" fill="none" stroke="var(--sage)" stroke-width="1.5"><rect x="12" y="12" width="30" height="30"/><rect x="22" y="22" width="30" height="30"/></svg></div></div>
+          <div class="seg" id="c-vat" style="margin-top:8px">
             <button data-v="ex" aria-pressed="true" onclick="pick('c-vat','ex',cCalc)">부가세 별도(공급가액)</button>
             <button data-v="in" aria-pressed="false" onclick="pick('c-vat','in',cCalc)">부가세 포함가</button>
           </div>
@@ -197,51 +231,51 @@
         <!-- 이전/무상: 시가표준액 (+이전은 신고가액) -->
         <div class="field hidden" id="c-report-box">
           <label class="lbl">신고가액 (실거래가)</label>
-          <div class="money-wrap"><input type="text" id="c-report" inputmode="numeric" placeholder="0" oninput="fmt(this);cCalc()"><span class="won">원</span></div>
+          <div class="money-wrap"><input type="text" id="c-report" inputmode="numeric" placeholder="0" oninput="fmt(this);cCalc()"><span class="won">원</span><div class="tax-glyph"><svg viewBox="0 0 64 64" fill="none" stroke="var(--sage)" stroke-width="1.5"><rect x="12" y="12" width="30" height="30"/><rect x="22" y="22" width="30" height="30"/></svg></div></div>
           <div class="hint">실제 매매금액을 기준으로 합니다. 비우거나 시가표준액보다 낮으면 <b>시가표준액</b>이 과세표준이 됩니다.</div>
         </div>
         <div class="field hidden" id="c-siga-box">
           <label class="lbl">시가표준액 <span class="tip" tabindex="0" data-tip="차량의 과세 기준가격. 아래 '차명으로 찾기'로 조회하거나 위택스에서 확인할 수 있습니다. 신고가액(실거래가)이 이보다 높으면 신고가액이 과세표준이 됩니다.">?</span></label>
           <div class="money-wrap"><input type="text" id="c-siga" inputmode="numeric" placeholder="0" oninput="fmt(this);cCalc()"><span class="won">원</span></div>
-          <button class="btn sm" style="margin-top:16px" onclick="openSearch()">차명으로 시가표준액 찾기</button>
+          <button class="btn sm" style="margin-top:8px" onclick="openSearch()">차명으로 시가표준액 찾기</button>
           <div id="c-siga-note" class="hint"></div>
         </div>
 
-        <div class="grp-h"><span>지분</span></div>
+        <div class="grp-h"><span>지분</span><span class="en">Share</span></div>
         <div class="field">
           <label class="lbl">취득 지분율 (%)</label>
-          <div class="money-wrap"><input type="number" id="c-share" inputmode="decimal" min="0" max="100" step="0.01" value="100" oninput="cCalc()"><span class="won">%</span></div>
+          <div class="money-wrap"><input type="number" id="c-share" inputmode="decimal" min="0" max="100" step="0.01" value="100" style="text-align:right;font-weight:600" oninput="cCalc()"><span class="won">%</span></div>
           <div class="hint">지분 이전이면 <b>취득한 지분율</b>을 기준으로 합니다(예: 부부 각 50). 취득세·감면은 지분만큼의 과세표준으로 계산됩니다. 100%면 전부 취득.<br>※ 개인택시·지입 화물처럼 <b>공동명의자 간 용도(영업/비영업)가 다르면</b> 지분별로 세율(7% vs 4%)을 나눠 개별 산정해야 합니다.</div>
         </div>
 
         <!-- 차명 검색 영역 -->
-        <div class="field hidden" id="c-search-box">
+        <div class="field hidden" id="c-search-box" style="border-top:1px solid var(--line);padding-top:14px;">
           <label class="lbl">차명 검색 (2026 시가표준액표)</label>
-          <input type="text" id="c-q" placeholder="예: 그랜저, 포터, 카니발" oninput="doSearch()" autocomplete="off">
+          <input type="text" id="c-q" placeholder="예: 그랜저, 포터, 카니발" oninput="doSearch()" autocomplete="off" style="text-align:left;font-weight:500;">
           <div id="search-status" class="hint"></div>
           <div id="search-results"></div>
-          <div id="c-year-box" class="hidden" style="margin-top:16px">
+          <div id="c-year-box" class="hidden" style="margin-top:10px;">
             <label class="lbl">제작연도 (연식)</label>
             <select id="c-year" onchange="applySiga()"></select>
             <div class="hint">경과연수에 따른 잔가율을 적용해 시가표준액을 계산합니다.</div>
           </div>
         </div>
 
-        <div class="grp-h"><span>감면</span></div>
+        <div class="grp-h"><span>감면</span><span class="en">Exemption</span></div>
         <div class="field">
-          <div class="lbl-row">
-            <label class="lbl">감면 (지방세특례제한법)</label>
-            <button class="lnk" type="button" onclick="toggleSelfcheck()">감면 대상 확인 →</button>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;">
+            <label class="lbl" style="margin-bottom:7px;">감면 (지방세특례제한법)</label>
+            <button class="lnk" type="button" onclick="toggleSelfcheck()" style="margin-bottom:0;flex:none;">감면 대상 확인 →</button>
           </div>
-          <div id="c-selfcheck" class="hidden">
-            <div class="lbl">아래를 골라보세요</div>
+          <div id="c-selfcheck" class="hidden" style="border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:10px;background:var(--surface);">
+            <div style="font-size:12px;font-weight:700;margin-bottom:8px;">아래를 골라보세요</div>
             <label class="lbl">18세 미만 자녀 수</label>
             <div class="seg" id="sc-child"><button data-v="0" aria-pressed="true" onclick="pick('sc-child','0',selfcheck)">0~1명</button><button data-v="2" aria-pressed="false" onclick="pick('sc-child','2',selfcheck)">2명</button><button data-v="3" aria-pressed="false" onclick="pick('sc-child','3',selfcheck)">3명 이상</button></div>
-            <label class="lbl" style="margin-top:16px">본인·가족이 장애인 / 국가유공자</label>
+            <label class="lbl" style="margin-top:8px">본인·가족이 장애인 / 국가유공자</label>
             <div class="seg" id="sc-disabled"><button data-v="0" aria-pressed="true" onclick="pick('sc-disabled','0',selfcheck)">아니오</button><button data-v="disabled" aria-pressed="false" onclick="pick('sc-disabled','disabled',selfcheck)">장애인</button><button data-v="veteran" aria-pressed="false" onclick="pick('sc-disabled','veteran',selfcheck)">국가유공자</button></div>
-            <label class="lbl" style="margin-top:16px">차량 종류</label>
+            <label class="lbl" style="margin-top:8px">차량 종류</label>
             <div class="seg" id="sc-car"><button data-v="0" aria-pressed="true" onclick="pick('sc-car','0',selfcheck)">일반</button><button data-v="light" aria-pressed="false" onclick="pick('sc-car','light',selfcheck)">경차</button><button data-v="ev" aria-pressed="false" onclick="pick('sc-car','ev',selfcheck)">전기차</button><button data-v="fcev" aria-pressed="false" onclick="pick('sc-car','fcev',selfcheck)">수소차</button></div>
-            <div id="sc-result" class="hint"></div>
+            <div id="sc-result" style="margin-top:10px;font-size:12.5px;"></div>
           </div>
           <select id="c-gamyeon" onchange="onGamyeon();cCalc()">
             <option value="none">감면 없음</option>
@@ -257,33 +291,33 @@
           </select>
           <div id="c-gamyeon-req" class="hint"></div>
           <div id="c-gamyeon-check"></div>
-          <div id="c-elig-box" class="hidden" style="margin-top:16px">
+          <div id="c-elig-box" class="hidden" style="margin-top:8px;">
             <div class="seg" id="c-elig">
               <button data-v="1" aria-pressed="false" onclick="pick('c-elig','1',cCalc)">대상 차량 요건 충족 → 전액면제</button>
               <button data-v="0" aria-pressed="true" onclick="pick('c-elig','0',cCalc)">요건 미충족</button>
             </div>
           </div>
-          <div id="c-seat-box" class="hidden" style="margin-top:16px">
+          <div id="c-seat-box" class="hidden" style="margin-top:8px;">
             <div class="seg" id="c-seat">
               <button data-v="small" aria-pressed="true" onclick="pick('c-seat','small',cCalc)">6인 이하 승용</button>
               <button data-v="big" aria-pressed="false" onclick="pick('c-seat','big',cCalc)">7인승 이상·승합·화물</button>
             </div>
           </div>
-          <div id="c-prevtax-box" class="hidden" style="margin-top:16px">
+          <div id="c-prevtax-box" class="hidden" style="margin-top:8px;">
             <label class="lbl">종전 자동차 취득세 납부액</label>
             <div class="money-wrap"><input type="text" id="c-prevtax" inputmode="numeric" placeholder="0" oninput="fmt(this);cCalc()"><span class="won">원</span></div>
             <div class="hint">교환 취득 세액이 이 금액을 초과하면 <b>초과분만 과세</b>됩니다(종전 가액이 더 커도 환급 없음).</div>
           </div>
-          <div id="c-prevval-box" class="hidden" style="margin-top:16px">
+          <div id="c-prevval-box" class="hidden" style="margin-top:8px;">
             <label class="lbl">종전(멸실·파손) 자동차 가액</label>
             <div class="money-wrap"><input type="text" id="c-prevval" inputmode="numeric" placeholder="0" oninput="fmt(this);cCalc()"><span class="won">원</span></div>
             <div class="hint">멸실·파손일부터 <b>2년 이내</b> 대체취득분에 한해 종전 가액 범위까지 면제, <b>초과분만 과세</b>됩니다.</div>
           </div>
         </div>
 
-        <div class="grp-h"><span>채권(공채)</span></div>
+        <div class="grp-h"><span>채권(공채)</span><span class="en">Bond</span></div>
         <div class="field">
-          <label class="lbl">지역개발채권·도시철도채권(공채) 매입 <span class="opt">· 선택</span></label>
+          <label class="lbl">지역개발채권·도시철도채권(공채) 매입 <span style="color:var(--muted);font-weight:500">· 선택</span></label>
           <select id="c-region" onchange="cCalc()" style="margin-bottom:8px;">
             <option value="none">계산 안 함</option>
             <optgroup label="도 (지역개발채권)">
@@ -309,19 +343,19 @@
             </optgroup>
           </select>
           <div id="c-bond-inputs" class="hidden">
-            <div class="pair">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
               <div id="c-cc-box"><label class="lbl">배기량 (cc)</label><input type="text" id="c-cc" inputmode="numeric" placeholder="0" oninput="fmt(this);cCalc()"></div>
-              <div id="c-ton-box" class="hidden"><label class="lbl">최대적재량 (톤)</label><input type="number" id="c-ton" inputmode="decimal" min="0" step="0.1" placeholder="0" oninput="if(this.value<0)this.value=0;cCalc()"></div>
+              <div id="c-ton-box" class="hidden"><label class="lbl">최대적재량 (톤)</label><input type="number" id="c-ton" inputmode="decimal" min="0" step="0.1" placeholder="0" style="text-align:right;font-weight:600" oninput="if(this.value<0)this.value=0;cCalc()"></div>
             </div>
             <div class="hint">배기량·최대적재량은 <b>자동차등록증</b>에 적혀 있습니다.</div>
-            <label class="lbl" style="margin-top:16px">연료</label>
+            <label class="lbl" style="margin-top:8px">연료</label>
             <div class="seg" id="c-eco">
               <button data-v="0" aria-pressed="true" onclick="pick('c-eco','0',cCalc)">일반(내연)</button>
               <button data-v="hybrid" aria-pressed="false" onclick="pick('c-eco','hybrid',cCalc)">하이브리드</button>
               <button data-v="1" aria-pressed="false" onclick="pick('c-eco','1',cCalc)">전기·수소</button>
             </div>
             <div class="hint">매입액 = 취득세 과세표준 × 지역별 요율(5,000원 미만 단수 버림). 즉시매도 시 실부담금은 은행·일자별 할인율에 따라 달라집니다.</div>
-            <label class="lbl" style="margin-top:16px">채권 면제 사유 <span class="opt">· 해당 시</span></label>
+            <label class="lbl" style="margin-top:8px">채권 면제 사유 <span style="color:var(--muted);font-weight:500">· 해당 시</span></label>
             <select id="c-bondexempt" onchange="cCalc()">
               <option value="none">해당 없음</option>
               <option value="dealer">중고자동차 매매업자 판매목적 이전등록</option>
@@ -342,7 +376,7 @@
     <div id="target-machine" class="hidden">
     <div class="grid2">
       <div class="card">
-        <div class="form-intro"><h2>취득 정보</h2></div>
+        <div class="tax-head"><div class="tax-crumb">LOCAL TAX / <b>취득세</b> / 기계장비</div><span class="th-en">Machinery Acquisition Tax</span><span class="th-ko">기계장비 취득세</span><span class="th-basis">기계장비 취득가액을 기준으로 취득세를 계산합니다.</span></div>
         <div class="field"><label class="lbl">취득 유형</label>
           <div class="seg" id="mc-type">
             <button data-v="new" aria-pressed="true" onclick="pick('mc-type','new',mCalc)">신규(신규등록)</button>
@@ -353,9 +387,9 @@
           <div class="hint">신고·납부일은 오늘로 계산합니다. 60일을 넘겼으면 가산세가 자동 반영됩니다.</div>
         </div>
         <div class="field"><label class="lbl">기계장비 구분 <span class="tip" tabindex="0" data-tip="선택한 기종으로 자동 판정됩니다. 덤프트럭·콘크리트믹서트럭은 지방교육세·농특세가 없고, 그 외 등록대상 건설기계는 함께 부과됩니다.">?</span></label>
-          <div id="mc-kind-auto" class="hint">기종을 선택하면 자동 판정됩니다. <span style="color:var(--text-muted)">(기본: 등록대상 건설기계 3%)</span></div>
-          <label class="chk">
-            <input type="checkbox" id="mc-unreg" onchange="mCalc()"> 건설기계관리법 <b>등록대상이 아닌</b> 기계장비 (세율 2%)
+          <div id="mc-kind-auto" class="hint" style="opacity:1;margin-top:0;">기종을 선택하면 자동 판정됩니다. <span style="color:var(--muted)">(기본: 등록대상 건설기계 3%)</span></div>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted);cursor:pointer;">
+            <input type="checkbox" id="mc-unreg" onchange="mCalc()" style="width:auto;margin:0;"> 건설기계관리법 <b>등록대상이 아닌</b> 기계장비 (세율 2%)
           </label>
           <div class="hint">지방세법 §12①3. 덤프트럭·콘크리트믹서트럭은 지방교육세·농특세가 붙지 않고, 그 외 등록대상 건설기계는 <b>교육세(취득세액×1/3의 20%)·농특세(취득세액×2/3의 10%)</b>가 함께 부과됩니다.</div>
         </div>
@@ -366,32 +400,32 @@
           </div>
           <label class="lbl" id="mc-base-label">취득가액 (과세표준) <span class="tip" tabindex="0" data-tip="신규는 사실상 취득가격(계약·세금계산서), 이전·무상은 시가표준액을 넣으세요. 아래 기종 검색으로 기준가격을 참고할 수 있습니다.">?</span></label>
           <div class="money-wrap"><input type="text" id="mc-base" inputmode="numeric" placeholder="0" oninput="fmt(this);mCalc()"><span class="won">원</span></div>
-          <button class="btn sm" style="margin-top:16px" onclick="mOpenSearch()">기종으로 기준가격 찾기</button>
+          <button class="btn sm" style="margin-top:8px" onclick="mOpenSearch()">기종으로 기준가격 찾기</button>
         </div>
-        <div class="field hidden" id="mc-search-box">
+        <div class="field hidden" id="mc-search-box" style="border-top:1px solid var(--line);padding-top:14px;">
           <label class="lbl">기종 검색 (2026 기계장비 시가표준액표)</label>
-          <input type="text" id="mc-q" placeholder="예: 지게차, 굴삭기, 덤프트럭" oninput="mSearch()" autocomplete="off">
+          <input type="text" id="mc-q" placeholder="예: 지게차, 굴삭기, 덤프트럭" oninput="mSearch()" autocomplete="off" style="text-align:left;font-weight:500;">
           <div id="mc-status" class="hint"></div>
-          <div id="mc-results"></div>
-          <div id="mc-year-box" class="hidden" style="margin-top:16px">
+          <div id="mc-results" style="max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:9px;margin-top:8px;"></div>
+          <div id="mc-year-box" class="hidden" style="margin-top:10px;">
             <label class="lbl">제작연도 (연식)</label>
             <select id="mc-year" onchange="mApplySiga()"></select>
             <div class="hint">경과연수별 잔가율(기종 내용연수 기준)을 적용해 시가표준액을 계산합니다.</div>
           </div>
         </div>
-        <div class="field">
+        <div class="field" style="border-top:1px solid var(--line);padding-top:14px;">
           <label class="lbl">감면 (지방세특례제한법)</label>
           <select id="mc-gamyeon" onchange="onGamyeonG('mc',mCalc)">
             <option value="none">감면 없음</option>
             <option value="exchange">교환 — 제작결함 교환 (§66①)</option>
             <option value="disaster">천재지변 대체취득 (§92①)</option>
           </select>
-          <div id="mc-prevtax-box" class="hidden" style="margin-top:16px">
+          <div id="mc-prevtax-box" class="hidden" style="margin-top:8px;">
             <label class="lbl">종전 기계장비 취득세 납부액</label>
             <div class="money-wrap"><input type="text" id="mc-prevtax" inputmode="numeric" placeholder="0" oninput="fmt(this);mCalc()"><span class="won">원</span></div>
             <div class="hint">교환 취득 세액이 이 금액을 초과하면 <b>초과분만 과세</b>됩니다.</div>
           </div>
-          <div id="mc-prevval-box" class="hidden" style="margin-top:16px">
+          <div id="mc-prevval-box" class="hidden" style="margin-top:8px;">
             <label class="lbl">종전(멸실·파손) 기계장비 가액</label>
             <div class="money-wrap"><input type="text" id="mc-prevval" inputmode="numeric" placeholder="0" oninput="fmt(this);mCalc()"><span class="won">원</span></div>
             <div class="hint">멸실·파손일부터 <b>2년 이내</b> 대체취득분에 한해 종전 가액까지 면제, <b>초과분만 과세</b>.</div>
@@ -407,7 +441,7 @@
     <div id="target-moto" class="hidden">
     <div class="grid2">
       <div class="card">
-        <div class="form-intro"><h2>취득 정보</h2></div>
+        <div class="tax-head"><div class="tax-crumb">LOCAL TAX / <b>취득세</b> / 이륜자동차</div><span class="th-en">Motorcycle Acquisition Tax</span><span class="th-ko">이륜자동차 취득세</span><span class="th-basis">이륜자동차 취득가액을 기준으로 취득세를 계산합니다.</span></div>
         <div class="field"><label class="lbl">취득 유형</label>
           <div class="seg" id="mt-type">
             <button data-v="new" aria-pressed="true" onclick="pick('mt-type','new',mtCalc)">신규(신차)</button>
@@ -427,22 +461,22 @@
             <label class="lbl">신고가액 (매매금액) <span class="tip" tabindex="0" data-tip="실제 거래한 매매금액을 넣으세요. 중고 이전은 신고가액과 시가표준액 중 큰 값이 과세표준입니다.">?</span></label>
             <div class="money-wrap"><input type="text" id="mt-report" inputmode="numeric" placeholder="0" oninput="fmt(this);mtCalc()"><span class="won">원</span></div>
           </div>
-          <label class="lbl" style="margin-top:16px">시가표준액</label>
+          <label class="lbl" style="margin-top:10px">시가표준액</label>
           <div class="money-wrap"><input type="text" id="mt-siga" inputmode="numeric" placeholder="0" oninput="fmt(this);mtCalc()"><span class="won">원</span></div>
-          <button class="btn sm" style="margin-top:16px" onclick="mtOpenSearch()">차명으로 시가표준액 찾기</button>
+          <button class="btn sm" style="margin-top:8px" onclick="mtOpenSearch()">차명으로 시가표준액 찾기</button>
           <div id="mt-siga-note" class="hint"></div>
         </div>
-        <div class="field hidden" id="mt-search-box">
+        <div class="field hidden" id="mt-search-box" style="border-top:1px solid var(--line);padding-top:14px;">
           <label class="lbl">차명 검색 (2026 이륜 시가표준액표)</label>
-          <input type="text" id="mt-q" placeholder="예: PCX, 벤리, 시티플라이" oninput="mtSearch()" autocomplete="off">
+          <input type="text" id="mt-q" placeholder="예: PCX, 벤리, 시티플라이" oninput="mtSearch()" autocomplete="off" style="text-align:left;font-weight:500;">
           <div id="mt-status" class="hint"></div>
-          <div id="mt-results"></div>
-          <div id="mt-year-box" class="hidden" style="margin-top:16px">
+          <div id="mt-results" style="max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:9px;margin-top:8px;"></div>
+          <div id="mt-year-box" class="hidden" style="margin-top:10px;">
             <label class="lbl">제작연도 (연식)</label>
             <select id="mt-year" onchange="mtApplySiga()"></select>
           </div>
         </div>
-        <div class="field">
+        <div class="field" style="border-top:1px solid var(--line);padding-top:14px;">
           <label class="lbl">감면 (지방세특례제한법)</label>
           <select id="mt-gamyeon" onchange="onGamyeonG('mt',mtCalc)">
             <option value="none">감면 없음</option>
@@ -453,18 +487,18 @@
             <option value="exchange">교환 — 제작결함 교환 (§66①)</option>
             <option value="disaster">천재지변 대체취득 (§92①)</option>
           </select>
-          <div id="mt-elig-box" class="hidden" style="margin-top:16px">
+          <div id="mt-elig-box" class="hidden" style="margin-top:8px;">
             <div class="seg" id="mt-elig">
               <button data-v="1" aria-pressed="false" onclick="pick('mt-elig','1',mtCalc)">대상 요건 충족 → 전액면제</button>
               <button data-v="0" aria-pressed="true" onclick="pick('mt-elig','0',mtCalc)">요건 미충족</button>
             </div>
           </div>
-          <div id="mt-prevtax-box" class="hidden" style="margin-top:16px">
+          <div id="mt-prevtax-box" class="hidden" style="margin-top:8px;">
             <label class="lbl">종전 이륜차 취득세 납부액</label>
             <div class="money-wrap"><input type="text" id="mt-prevtax" inputmode="numeric" placeholder="0" oninput="fmt(this);mtCalc()"><span class="won">원</span></div>
             <div class="hint">교환 취득 세액이 이 금액을 초과하면 <b>초과분만 과세</b>됩니다.</div>
           </div>
-          <div id="mt-prevval-box" class="hidden" style="margin-top:16px">
+          <div id="mt-prevval-box" class="hidden" style="margin-top:8px;">
             <label class="lbl">종전(멸실·파손) 이륜차 가액</label>
             <div class="money-wrap"><input type="text" id="mt-prevval" inputmode="numeric" placeholder="0" oninput="fmt(this);mtCalc()"><span class="won">원</span></div>
             <div class="hint">멸실·파손일부터 <b>2년 이내</b> 대체취득분에 한해 종전 가액까지 면제, <b>초과분만 과세</b>.</div>
@@ -477,6 +511,7 @@
     </div><!-- /target-moto -->
   
     <section class="legal-basis">
+      <div class="legal-index">REFERENCE · 01</div>
       <h3>계산 기준 및 관련 법령</h3>
       <dl>
         <div><dt>과세표준</dt><dd>신차: 사실상 취득가격 · 이전: 신고가액과 시가표준액 중 큰 값 · 무상: 시가표준액</dd></div>
@@ -491,11 +526,13 @@
 
   <!-- ============ 자동차세 (소유분 정기분) ============ -->
   <div id="m-auto" class="hidden">
-    <div class="tax-head"><div><h1 class="th-ko">자동차세</h1><p class="th-basis">자동차 소유에 대한 연간 자동차세를 계산합니다.</p></div></div>
     <div class="grid2">
       <div class="card">
+        <div class="tax-head"><div class="tax-crumb">LOCAL TAX / <b>자동차세</b></div><span class="th-en">Automobile Tax · Ownership</span><span class="th-ko">자동차세</span><span class="th-basis">자동차 소유에 대한 연간 자동차세를 계산합니다.</span><div class="tax-glyph"><svg viewBox="0 0 64 64" fill="none" stroke="var(--sage)" stroke-width="1.5"><line x1="10" y1="20" x2="54" y2="20"/><line x1="10" y1="32" x2="54" y2="32"/><line x1="10" y1="44" x2="54" y2="44"/></svg></div></div>
+
+        <div class="grp-h"><span>산정 구분</span><span class="en">Basis of assessment</span></div>
         
-        <div class="form-intro"><h2>자동차 정보</h2></div>
+        <div class="form-intro"><h2>자동차 정보</h2><span>01 — 기본 사항</span></div>
         <div class="field"><label class="lbl">구분</label>
           <div class="seg" id="au-mode">
             <button data-v="full" aria-pressed="true" onclick="pick('au-mode','full',onAutoMode)">연세액</button>
@@ -513,10 +550,10 @@
             <div class="hint" id="au-event-hint">연세액 × 보유일수 ÷ 365. 이전등록일 당일은 <b>산 사람(매수인)</b>이 부담하고, 일할세액 2,000원 미만은 부과하지 않습니다.</div>
           </div>
           <div class="field" id="au-refund-box">
-            <label class="chk">
-              <input type="checkbox" id="au-prepaid" onchange="autoCalc()"> <b>연납</b> 기납부 (환급액 산정)
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sub);cursor:pointer;">
+              <input type="checkbox" id="au-prepaid" onchange="autoCalc()" style="width:auto;height:auto;margin:0;"> <b>연납</b> 기납부 (환급액 산정)
             </label>
-            <div id="au-prepaid-when" class="hidden" style="margin-top:16px">
+            <div id="au-prepaid-when" class="hidden" style="margin-top:10px;">
               <label class="lbl">이미 낸 연납 시기</label>
               <select id="au-prepaid-month" onchange="autoCalc()">
                 <option value="1">1월 연납 (−4.58%)</option>
@@ -611,13 +648,13 @@
         </div>
 
         <div id="au-age-wrap">
-          <div class="grp-h"><span>차량 정보</span></div>
+          <div class="grp-h"><span>차량 정보</span><span class="en">Vehicle</span></div>
           <div class="field" id="au-year-box"><label class="lbl">최초 등록일 (연식) <span class="tip" tabindex="0" data-tip="자동차등록증의 '최초등록일'. 차령(연식) 계산에만 씁니다(사고판 날짜와 다름). 비영업 승용은 차령 3년째부터 세액이 매년 5%씩 자동 차감됩니다(최대 50%, 전기·수소·영업용 제외). 신청이 필요한 '감면'과 다릅니다. 기산일: 상반기 등록 1/1, 하반기 등록 7/1.">?</span></label>
             <input type="date" id="au-regdate" oninput="autoCalc()">
           </div>
         </div>
 
-        <div class="grp-h"><span>비과세</span></div>
+        <div class="grp-h"><span>비과세</span><span class="en">Exclusion</span></div>
         <div class="field"><label class="lbl">비과세 사유 (지방세법 §126)</label>
           <select id="au-nontax" onchange="autoCalc()">
             <option value="none">해당 없음</option>
@@ -633,7 +670,7 @@
           <div class="hint">비과세 대상이면 자동차세를 부과하지 않습니다. 수출·폐차·공매 사유는 <b>증빙서류를 갖춰 시장·군수·구청장에게 신청</b>해야 합니다(령 §121③).</div>
         </div>
 
-        <div class="grp-h"><span>감면</span></div>
+        <div class="grp-h"><span>감면</span><span class="en">Relief</span></div>
         <div class="field"><label class="lbl">감면 (지방세특례제한법)</label>
           <select id="au-relief" onchange="autoCalc()">
             <option value="none">감면 없음</option>
@@ -642,24 +679,24 @@
             <option value="bohun">보훈보상대상자 상이 1~7급 (§29④) — 50% 경감</option>
           </select>
           <div id="au-relief-detail" class="hidden">
-            <div id="au-seat-box" class="field hidden" style="margin-top:16px">
+            <div id="au-seat-box" class="field hidden" style="margin-top:14px;margin-bottom:0;">
               <label class="lbl">승차정원 (명)</label>
               <div class="money-wrap"><input type="text" id="au-seat" inputmode="numeric" placeholder="5" oninput="fmt(this);autoCalc()"><span class="won">명</span></div>
               <div class="hint">승용은 <b>2,000cc 이하 또는 7~10인승</b>이면 대상. 승합은 <b>15인승 이하</b>만 대상. (구조변경 시 변경 전 정원 기준)</div>
             </div>
-            <div style="margin-top:16px">
+            <div style="margin-top:14px;">
               <div class="seg" id="au-elig">
                 <button data-v="1" aria-pressed="false" onclick="pick('au-elig','1',autoCalc)">요건 충족 (본인·세대 명의, 1대)</button>
                 <button data-v="0" aria-pressed="true" onclick="pick('au-elig','0',autoCalc)">요건 미충족·미확인</button>
               </div>
             </div>
-            <div id="au-relief-req" class="checklist" style="margin-top:16px"></div>
+            <div id="au-relief-req" class="checklist" style="margin-top:12px;"></div>
           </div>
           <div class="hint">대상 차량: <b>2,000cc 이하 승용 / 7~10인승 승용 / 15인승 이하 승합 / 1톤 이하 화물 / 이륜</b>. 취득세·자동차세 중 먼저 신청하는 <b>1대</b>에 한해 면제(§17 일몰 2027.12.31).</div>
         </div>
 
         <div id="au-prepay-wrap">
-        <div class="grp-h"><span>연납</span></div>
+        <div class="grp-h"><span>연납</span><span class="en">Prepay</span></div>
         <div class="field"><label class="lbl">연납 신청 시기 <span class="tip" tabindex="0" data-tip="연세액(본세+교육세)을 미리 내면 남은 기간에 대해 공제받습니다. 이자율 5% 기준으로 1월 약 4.58% / 3월 약 3.77% / 6월 약 2.5% / 9월 약 1.25%입니다. 올해 신청기간이 지난 달을 고르면 다음 해 기준으로 계산합니다.">?</span></label>
           <select id="au-prepay" onchange="autoCalc()">
             <option value="0">연납 안 함 (6·12월 정기분)</option>
@@ -685,7 +722,7 @@
         <li><b>승합차(연세액)</b> — 소형일반 영업 25,000·비영업 65,000 / 대형일반 영업 42,000·비영업 115,000 / 소형전세 50,000 / 대형전세 70,000 / 고속 100,000(영업).</li>
         <li><b>화물차(적재정량)</b> — 비영업 1톤 28,500 / 2톤 34,500 / 3톤 48,000 / 4톤 63,000 / 5톤 79,500 / 8톤 130,500 / 10톤 157,500. 1만kg 초과 시 매 1만kg마다 영업 1만·비영업 3만 가산.</li>
         <li><b>건설기계</b> — 덤프트럭·콘크리트믹서트럭은 자동차세 과세대상이며 <b>화물자동차</b>로 분류(령 §120·§123). 믹서트럭은 적재정량 1만kg 초과 화물차로 간주.</li>
-        <li><b>이륜자동차</b> — 과세대상 <b>125cc 초과</b>(이하 비과세). 배기량과 관계없이 비영업 18,000원, 영업 3,300원(§127①7).</li>
+        <li><b>이륜자동차</b> — 과세대상 <b>125cc 초과</b>(이하 비과세). 비영업 125~260cc 18,000 / 260~1,000cc 36,000 / 1,000cc 초과 54,000, 영업 3,300원.</li>
         <li><b>특수차</b> — 소형 영업 13,500·비영업 58,500 / 대형 영업 36,000·비영업 157,500. <b>전기·수소 승용</b> 비영업 10만·영업 2만(정액).</li>
         <li><b>지방교육세</b> = 자동차세 × 30%, <b>비영업 승용차에만</b> 부과(지방세법 §151). 승합·화물·특수·영업용은 없음.</li>
         <li><b>비과세(§126)</b> — 국가·지자체의 국방·경호·소방·환자수송·청소·도로공사용, 주한외교기관 사용, 수출된 자동차, 폐차 증명 자동차, 공매 진행 중 자동차 등. 수출·폐차·공매는 신청 필요(령 §121③).</li>
@@ -696,6 +733,7 @@
     </div>
   
     <section class="legal-basis">
+      <div class="legal-index">REFERENCE · 01</div>
       <h3>계산 기준 및 관련 법령</h3>
       <dl>
         <div><dt>과세표준</dt><dd>배기량(cc) × cc당 세액 (영업·비영업 구분)</dd></div>
@@ -710,11 +748,11 @@
 
   <!-- ============ 등록면허세 (등록분) ============ -->
   <div id="m-deung" class="hidden">
-    <div class="tax-head"><div><h1 class="th-ko">등록면허세</h1><p class="th-basis">등기·등록 시 과세표준을 기준으로 등록면허세를 계산합니다.</p></div></div>
+    <div class="tax-head"><div class="tax-crumb">LOCAL TAX / <b>등록면허세</b></div><span class="th-en">Registration Licence Tax</span><span class="th-ko">등록면허세</span><span class="th-basis">등기·등록 시 과세표준을 기준으로 등록면허세를 계산합니다.</span><div class="tax-glyph"><svg viewBox="0 0 64 64" fill="none" stroke="var(--sage)" stroke-width="1.5"><circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="11"/></svg></div></div>
     <div class="grid2">
       <div class="card">
         
-        <div class="form-intro"><h2>등록·면허 정보</h2></div>
+        <div class="form-intro"><h2>등록·면허 정보</h2><span>01 — 기본 사항</span></div>
         <div class="field"><label class="lbl">등기 구분</label>
           <div class="seg" id="d-kind">
             <button data-v="realty" aria-pressed="true" onclick="pick('d-kind','realty',onDeungKind)">부동산</button>
@@ -727,7 +765,7 @@
         <div class="field"><label class="lbl">등기 종류</label>
           <select id="d-type" onchange="deungCalc()"></select>
           <div class="hint" id="d-type-hint"></div>
-          <div class="info" id="d-car-note" style="display:none;margin-top:16px">자동차 <b>소유권 취득(신규·이전)</b>은 등록면허세가 아니라 <b>취득세</b> 대상입니다. 이 탭은 저당권·명의변경 등 <b>취득이 수반되지 않는 등록</b>만 계산합니다.</div>
+          <div class="info" id="d-car-note" style="display:none;margin-top:10px">자동차 <b>소유권 취득(신규·이전)</b>은 등록면허세가 아니라 <b>취득세</b> 대상입니다. 이 탭은 저당권·명의변경 등 <b>취득이 수반되지 않는 등록</b>만 계산합니다.</div>
         </div>
 
         <div class="field" id="d-base-box"><label class="lbl" id="d-base-lbl">과세표준</label>
@@ -749,6 +787,7 @@
     </div>
   
     <section class="legal-basis">
+      <div class="legal-index">REFERENCE · 01</div>
       <h3>계산 기준 및 관련 법령</h3>
       <dl>
         <div><dt>과세표준</dt><dd>부동산 가액 · 채권금액 · 자본금 등 등기·등록 종류별 기준</dd></div>
@@ -763,11 +802,11 @@
 
   <!-- ============ 재산세 (주택) ============ -->
   <div id="m-jae" class="hidden">
-    <div class="tax-head"><div><h1 class="th-ko">재산세</h1><p class="th-basis">주택의 공시가격을 기준으로 연간 재산세를 계산합니다.</p></div></div>
+    <div class="tax-head"><div class="tax-crumb">LOCAL TAX / <b>재산세</b> / 주택</div><span class="th-en">Property Tax</span><span class="th-ko">재산세</span><span class="th-basis">주택의 공시가격을 기준으로 연간 재산세를 계산합니다.</span><div class="tax-glyph"><svg viewBox="0 0 64 64" fill="none" stroke="var(--sage)" stroke-width="1.5"><line x1="20" y1="10" x2="20" y2="54"/><line x1="32" y1="10" x2="32" y2="54"/><line x1="44" y1="10" x2="44" y2="54"/></svg></div></div>
     <div class="grid2">
       <div class="card">
         
-        <div class="form-intro"><h2>재산 정보</h2></div>
+        <div class="form-intro"><h2>재산 정보</h2><span>01 — 기본 사항</span></div>
         <div class="field"><label class="lbl">주소 검색</label>
           <div class="addr-wrap">
             <input type="text" id="j-addr" autocomplete="off" placeholder="동·지번 또는 아파트명" oninput="jaeAddrSearch()" onfocus="jaeAddrSearch()">
@@ -842,6 +881,7 @@
     </div>
 
     <section class="legal-basis">
+      <div class="legal-index">REFERENCE · 01</div>
       <h3>계산 기준 및 관련 법령</h3>
       <dl>
         <div><dt>과세기준일</dt><dd>매년 6월 1일 (그날 소유자에게 그해 재산세 부과)</dd></div>
@@ -858,31 +898,28 @@
 
   <!-- ============ 고지분 체납 ============ -->
   <div id="m-gozi" class="hidden">
-    <div class="tax-head"><div><h1 class="th-ko">체납가산세</h1><p class="th-basis">고지서 납기를 넘긴 경우 붙는 가산세를 계산합니다.</p></div></div>
+    <div class="tax-head"><div class="tax-crumb">LOCAL TAX / <b>체납가산세</b></div><span class="th-ko">고지분 체납 가산세</span><span class="th-basis">고지서 납기를 넘긴 경우 붙는 가산세를 계산합니다.</span></div>
 
-    <div class="grid2">
-      <div class="card">
-        <div class="form-intro"><h2>체납 정보</h2></div>
-        <p class="lead-text">고지서로 부과된 지방세(재산세·자동차세·주민세 등)를 <b>납기까지 내지 못한 경우</b>의 가산세를 계산합니다. 납기 다음 날부터 3%가 붙고, 이후 매달 0.66%씩 최대 60개월간 가산됩니다.</p>
-        <div class="field"><label class="lbl" for="g-pay">납부 예정일</label>
-          <input type="date" id="g-pay" oninput="recalcGozi()">
-          <div class="hint">이 날짜 기준으로 아래 모든 체납 건을 계산합니다.</div>
+    <div class="card" style="margin-bottom:44px;"><h2>고지분 체납 가산세</h2>
+        <p class="hint" style="margin-top:-24px;margin-bottom:30px;opacity:.78">고지서로 부과된 지방세(재산세·자동차세·주민세 등)를 <b>납기까지 내지 못한 경우</b>의 가산세를 계산합니다. 납기 다음 날부터 3%가 붙고, 이후 매달 0.66%씩 최대 60개월간 가산됩니다.</p>
         </div>
-        <div class="grp-h"><span>체납 건 입력</span></div>
-        <div id="rows"></div>
-        <button type="button" class="btn wide" onclick="addRow()">＋ 체납 건 추가</button>
-      </div>
-      <div class="card"><h2>합계</h2><div id="grand-body"><div class="empty"><b>가산세 산출 대기</b>납부 예정일과 체납 건을 입력하면<br>가산세가 표시됩니다.</div></div></div>
-    </div>
+    <div class="card"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <label class="lbl" style="margin:0">납부 예정일 (납부 예정일)</label>
+      <input type="date" id="g-pay" style="width:auto" oninput="recalcGozi()">
+      <span class="hint" style="margin:0">이 날짜 기준으로 아래 모든 체납 건을 계산합니다.</span>
+    </div></div>
+    <div class="card"><h3 style="font-size:13px;font-weight:600;color:var(--sub);margin:0 0 18px;letter-spacing:.02em;">체납 건 입력</h3><div id="rows"></div>
+      <button class="btn" style="width:100%;border-style:dashed;color:var(--teal)" onclick="addRow()">＋ 체납 건 추가</button></div>
+    <div class="card"><h2>합계</h2><div id="grand-body"><div class="empty"><b>가산세 산출 대기</b>납부 예정일과 체납 건을 입력하면<br>가산세가 표시됩니다.</div></div></div>
   </div>
 
   <!-- ============ 신고납부분 ============ -->
   <div id="m-shingo" class="hidden">
-    <div class="tax-head"><div><h1 class="th-ko">신고가산세</h1><p class="th-basis">신고·납부 기한을 넘긴 경우 붙는 가산세를 계산합니다.</p></div></div>
+    <div class="tax-head"><div class="tax-crumb">LOCAL TAX / <b>신고가산세</b></div><span class="th-ko">신고납부분 가산세</span><span class="th-basis">신고·납부 기한을 넘긴 경우 붙는 가산세를 계산합니다.</span></div>
 
     <div class="grid2">
-      <div class="card"><div class="form-intro"><h2>신고 정보</h2></div>
-        <p class="lead-text">취득세·등록면허세처럼 <b>스스로 신고·납부하는 세목</b>에서 기한을 넘겼거나 적게 신고한 경우의 가산세를 계산합니다. 무신고 20%·과소신고 10%(부정 40%)에 납부지연 가산세가 더해집니다.</p>
+      <div class="card"><h2>신고납부분 가산세</h2>
+        <p class="hint" style="margin-top:-24px;margin-bottom:30px;opacity:.78">취득세·등록면허세처럼 <b>스스로 신고·납부하는 세목</b>에서 기한을 넘겼거나 적게 신고한 경우의 가산세를 계산합니다. 무신고 20%·과소신고 10%(부정 40%)에 납부지연 가산세가 더해집니다.</p>
         
         <div class="field"><label class="lbl">미납 본세</label>
           <div class="money-wrap"><input type="text" id="s-tax" inputmode="numeric" placeholder="0" oninput="fmt(this);calcShingo()"><span class="won">원</span></div></div>
@@ -902,14 +939,14 @@
 
   <!-- ============ 지방세 안내 (FAQ) ============ -->
   <div id="m-faq" class="hidden">
-    <div class="tax-head"><div><h1 class="th-ko">지방세 안내</h1><p class="th-basis">실무에서 자주 묻는 내용을 정리했습니다.</p></div></div>
+    <div class="tax-head"><div class="tax-crumb">LOCAL TAX / <b>안내</b></div><span class="th-ko">지방세 안내</span><span class="th-basis">실무에서 자주 묻는 내용을 정리했습니다.</span></div>
 
     <div class="card faq">
       <div class="note">아래는 일반적인 지방세 안내입니다(참고용). 납기·감면·분납 요건 등 세부 사항과 확정 금액은 <b>위택스(wetax.go.kr)</b> 또는 <b>관할 시·군·구청</b>에서 확인할 수 있습니다.</div>
 
       <div class="cat">취득세</div>
       <details><summary>상속받은 차·부동산의 취득세 신고기한은 언제까지인가요?</summary><div class="a">상속으로 부동산·자동차를 취득하면 <b>취득세 신고·납부</b> 의무가 생깁니다. 신고기한은 일반 취득(60일)과 달라, <b>상속개시일(사망일)이 속한 달의 말일부터 6개월 이내</b>입니다(국외 거주 상속인이 있으면 9개월). 이 기한을 일반 60일로 착각해 넘기면 가산세가 부과됩니다. 재산세·자동차세 등 기존 지방세는 상속인이 승계합니다.</div></details>
-      <details><summary>자동차·기계장비·이륜차 취득세는 어떻게 계산하나요?</summary><div class="a"><button class="lnk" onclick="sw('chwi')">[취득세] 탭에서 직접 모의계산 →</button> 해보세요. 과세표준·세율·감면·면세점·가산세까지 한 번에 계산됩니다. 확정 세액은 위택스 신고 시 확인됩니다.</div></details>
+      <details><summary>자동차·기계장비·이륜차 취득세는 어떻게 계산하나요?</summary><div class="a"><button class="lnk" onclick="sw('chwi')" style="margin:0;font-size:12.5px">[취득세] 탭에서 직접 모의계산 →</button> 해보세요. 과세표준·세율·감면·면세점·가산세까지 한 번에 계산됩니다. 확정 세액은 위택스 신고 시 확인됩니다.</div></details>
       <details><summary>취득세 감면 대상이 있나요?</summary><div class="a">지방세특례제한법에 따라 장애인·국가유공자·다자녀·경형·전기·수소차 등 다양한 감면이 있습니다. 대상·한도·기간이 항목마다 다르고 신청이 필요하니, 자동차 취득세 감면은 [취득세] 탭의 <b>감면 대상 확인</b>에서 자가진단해볼 수 있습니다.</div></details>
 
       <div class="cat">재산세</div>
@@ -946,7 +983,7 @@
 
   <div class="basis">
     <h3>산정 근거</h3>
-    <ul>
+    <ul style="margin:0;padding-left:18px;">
       <li id="basis-chwi"><b>자동차 취득세</b> — 과세표준(신규: 공급가액 / 이전: 신고가액과 시가표준액 중 큰 값 / 무상: 시가표준액) × 세율. 비영업 승용 7%·경차 4%, 승합·화물 비영업 5%·경차 4%, 영업 4%(지방세법 §12). 자동차 취득분은 <b>지방교육세·농어촌특별세가 붙지 않아 0원</b>이며, 취득세만 납부합니다. 시가표준액 = 기준가격 × 경과연수별 잔가율(2026년 표).</li>
       <li><b>가산세</b> — 신고기한(취득일부터 60일) 경과 시 무신고 20% + 납부지연가산세(1일 0.022%). "신고납부분" 탭에서 산출.</li>
     </ul>
@@ -955,21 +992,24 @@
 
   <footer class="site-footer">
     <div class="fl">
-      <button type="button" class="lnk" onclick="goHome()">← 지방세 계산기 · 이동준</button>
-      <p>LEEDONGJOON · 이동준<br>실무에서 반복되는 계산을 줄이기 위해 만들었습니다.</p>
+      <button class="lnk" onclick="goHome()" style="font-size:14px;font-weight:500;margin:0">← 지방세 계산기 · 이동준</button>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);line-height:1.8;font-family:var(--font-display);">
+        LEEDONGJOON · 이동준<br>
+        <span style="opacity:.8">calm. precise. useful.<br>실무에서 반복되는 계산을 줄이기 위해 만들었습니다.</span>
+      </div>
     </div>
     <div class="fr">
       2026 시가표준액 · 지방세법 기준 · 실무 참고용 개산<br>
       확정 세액은 <a href="https://www.wetax.go.kr" target="_blank" rel="noopener">위택스(wetax.go.kr)</a>에서 확인할 수 있습니다.<br>
-      <span>VERSION 2026.12</span>
+      <span style="opacity:.6;letter-spacing:.1em;">VERSION 2026.12</span>
     </div>
   </footer>
   </div><!-- /#app -->
 </div>
 
-<div id="sticky-total" role="button" tabindex="0" aria-label="산출 내역으로 이동" style="display:none" onclick="scrollToResult()">
+<script src="app.js?v=20261230"></script>
+<div id="sticky-total" onclick="var r=document.querySelector('#m-chwi .card h2'); var boxes={car:'c-result',machine:'mc-result',moto:'mt-result'}; var el=document.getElementById(boxes[pressed('c-target')]); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});">
   <div class="st-in"><span class="st-l" id="st-label">신고·납부할 세액</span><span class="st-v" id="st-value">0원</span></div>
 </div>
-<script src="app.js?v=20261230r"></script>
 </body>
 </html>
