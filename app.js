@@ -102,8 +102,9 @@ function sw_(m){
    ═══════════════════════════════════════════════════════ */
 var TAX_RULES = {
   effectiveFrom: '2026-01-01',
-  version: '2026.01',
-  reviewedAt: '2026-07-19',
+  version: '2026.12',
+  reviewedAt: '2026-12-30',
+  valuationYear: 2026,      // 내장 시가표준액·공시가격 연도
 
   // 취득세 (지방세법 §12)
   acqVehicle: {         // 자동차
@@ -135,8 +136,8 @@ function loadHousing(cb){
   if(HOUSING_LOADING) return;
   HOUSING_LOADING=true;
   Promise.all([
-    fetch('housing.json?v=2026.01').then(function(r){return r.json();}),
-    fetch('apt.json?v=2026.01').then(function(r){return r.json();})
+    fetch('housing.json?v=2026.12').then(function(r){return r.json();}),
+    fetch('apt.json?v=2026.12').then(function(r){return r.json();})
   ]).then(function(res){
     HOUSING=res[0]; APT=res[1]; HOUSING_LOADING=false; cb&&cb();
   }).catch(function(){ HOUSING_LOADING=false;
@@ -270,7 +271,10 @@ function jaeCalc(){
     ratio=0.60;
   }
   var ratioPct=Math.round(ratio*100);
-  var base=Math.floor(gongsi*ratio);
+  var baseRaw=Math.floor(gongsi*ratio), base=baseRaw;
+  // 과세표준상한제 (지방세법 §110③, 영 §109의2): 작년 공시가격 × 올해 비율 + 올해 과표 × 5%
+  var prevG=numv('j-prevg'), baseCap=prevG?Math.floor(prevG*ratio+baseRaw*0.05):0, baseCapped=baseCap>0&&baseCap<baseRaw;
+  if(baseCapped) base=baseCap;
   var rr=jaeRate(base, oneApplied);
   var taxRaw=Math.floor(rr.tax/10)*10;   // 산출 본세 (상한 전)
   // 종전 세부담상한 보정 (지방세법 §122, 기존주택 2028년까지 경과조치)
@@ -304,6 +308,7 @@ function jaeCalc(){
     ['1세대 1주택 특례', one?(oneApplied?'적용':'배제 (9억 초과)'):'미적용'],
     ['도시지역분', urban?'적용 (0.14%)':'미적용'],
     ['지분율', share+'%'],
+    ['과세표준상한', prevG?(baseCapped?'적용 · 작년 공시가격 '+won(prevG)+'원':'상한 미만'):'미반영 (작년 공시가격 미입력)'],
     ['세부담상한', capped?'반영 · 작년 '+won(prev)+'원 × '+Math.round(capRate*100)+'%':'미반영 (작년 세액 미입력)'],
     ['근거', '지방세법 §110~§113']
   ]);
@@ -313,10 +318,11 @@ function jaeCalc(){
   // 과세표준 결정 과정
   h+='<div class="derive"><div class="dv-h">과세표준 결정</div>'
     +'<div class="drow"><span>공시가격</span><span>'+won(gongsi)+'원</span></div>'
-    +'<div class="drow"><span>× 공정시장가액비율 '+ratioPct+'%</span><span>'+won(base)+'원</span></div>'
+    +'<div class="drow"><span>× 공정시장가액비율 '+ratioPct+'%</span><span>'+won(baseRaw)+'원</span></div>'
+    +(baseCapped?'<div class="drow"><span>과세표준상한액 (작년 과표 상당액 + 5%)</span><span>'+won(base)+'원</span></div>':'')
     +'<div class="dv-note">주택 과세표준 = 공시가격 × 공정시장가액비율. 2026년 '+(one?'1세대 1주택은 공시가격 구간별 43~45%':'일반 주택은 60%')+'가 적용됩니다(시행령 §109).</div></div>';
 
-  h+='<div class="row"><div class="rk">과세표준<small>공시가격 × '+ratioPct+'%</small></div><div class="rv">'+won(base)+' 원</div></div>';
+  h+='<div class="row"><div class="rk">과세표준<small>'+(baseCapped?'과세표준상한액 적용 · §110③':'공시가격 × '+ratioPct+'%')+'</small></div><div class="rv">'+won(base)+' 원</div></div>';
   var est=capped?'(추정)':'';
   var bonseNote=capped?('작년 세액 기준 보정 · '+won(prev)+'×'+Math.round(capRate*100)+'%'):(rr.desc+' · §111'+(oneApplied?'의2':''));
   h+='<div class="row"><div class="rk">재산세'+est+'<small>'+bonseNote+'</small></div><div class="rv">'+won(taxS)+' 원</div></div>';
@@ -332,6 +338,7 @@ function jaeCalc(){
   h+='<div class="docs" style="margin-top:24px"><h4>참고</h4><ul style="margin:6px 0 0;padding-left:16px;font-size:12px;color:var(--muted);line-height:1.85;">'
     +'<li>과세기준일은 <b>6월 1일</b>이며, 그날 소유자에게 그해 재산세가 부과됩니다.</li>'
     +'<li>주택분은 <b>7월(1/2)·9월(1/2)</b>에 나눠 부과되며, 세액 20만원 이하면 7월에 전액 부과됩니다.</li>'
+    +'<li><b>2026년 6월 1일 과세분</b> 기준입니다. 1세대 1주택 특례세율(§111의2)과 공정시장가액비율 43~45%(영 §109)는 2027년분 연장이 확정되지 않았습니다(2026.12.30. 확인).</li>'
     +'<li>공시가격과 입력한 정보를 기준으로 산출한 <b>예상 금액</b>입니다. 감면·과세자료·단수 처리 및 지방자치단체의 부과 방식에 따라 실제 고지세액과 차이가 날 수 있으며, <b>소방분 지역자원시설세는 포함되지 않습니다</b>.</li>'
     +'</ul></div>';
   // 분납 시뮬레이션 (세부담상한 적용된 sumS 기준)
@@ -368,12 +375,12 @@ function deferCalc(){
   var amt=numv('df-amt'), days=Number((document.getElementById('df-days').value||'').replace(/[^0-9]/g,''))||0;
   var box=document.getElementById('df-result');
   if(!amt || !days){ box.innerHTML=''; return; }
-  var rate=0.031;  // 연 3.1‰ (국기법시행령 §43의3② · 2026.3.20 현재)
+  var rate=0.031;  // 연 3.1% = 1천분의 31 (국세기본법 시행규칙 §19의3 · 2026.12.30. 확인)
   var interest=Math.floor(amt*days*rate/365);
-  box.innerHTML='<div class="dfr-row"><span>계산식</span><span class="mono">'+won(amt)+' × '+days+'일 × 3.1‰ ÷ 365</span></div>'
+  box.innerHTML='<div class="dfr-row"><span>계산식</span><span class="mono">'+won(amt)+' × '+days+'일 × 3.1% ÷ 365</span></div>'
     +'<div class="dfr-row"><span>이자상당가산액</span><span class="mono">'+won(interest)+'원</span></div>'
     +'<div class="dfr-total"><span>총 징수액</span><span class="mono">'+won(amt+interest)+'원</span></div>'
-    +'<div class="dfr-note">유예 취소 시(양도·사망·요건 상실 등) 당초 납부기한 다음 날부터 취소일까지 이자율 <b>연 3.1‰</b>로 가산 징수됩니다(§⑤).</div>';
+    +'<div class="dfr-note">유예 취소 시(양도·사망·요건 상실 등) 당초 납부기한 다음 날부터 취소일까지 이자율 <b>연 3.1%</b>로 가산 징수됩니다(§⑤).</div>';
 }
 
 /* 재산세 분납 안내 — 7·9월 정기분할(§115) + 250만원 초과 분납(§118) */
@@ -681,6 +688,15 @@ function shareResult(){
   else copyResult();
 }
 
+/* 전기·수소차 취득세 감면 한도 (지특법 §66④) — 취득일 기준, 미입력 시 오늘
+   전기차 2027년 이후: 2026.12.29. 국회 통과 개정안(의안 2224184). 공포 후 재확인 */
+function ecoCarCap(kind, dateStr){
+  var y=dateStr?Number(dateStr.slice(0,4)):new Date().getFullYear();
+  var cap;
+  if(kind==='fcev') cap = y<=2027?1400000:0;
+  else cap = y<=2026?1400000 : y===2027?900000 : y<=2029?700000 : 0;
+  return {year:y, cap:cap};
+}
 /* 감면 요건 안내문 */
 var GAMYEON_REQ={
   none:'',
@@ -689,7 +705,7 @@ var GAMYEON_REQ={
   multi3:'18세 미만 자녀 3명 이상 양육자가 양육 목적으로 취득하는 1대. 6인 이하 승용은 140만원 한도, 7인승 이상·승합·화물은 200만원 이하 면제·초과 시 15% 납부. 공동명의로 취득하는 경우 세대를 같이하는 가족(배우자·자녀 등)과의 공동명의여야 감면됩니다(가족이 아닌 제3자 공동명의는 감면 불가). 지분 이전이어도 한도(140/200만원)는 전액 적용. (2027.12.31.까지)',
   multi2:'18세 미만 자녀 2명 양육자가 취득하는 1대. 취득세 50% 경감(6인 이하 승용은 70만원 한도). 공동명의는 세대를 같이하는 가족과의 공동명의여야 감면됩니다. (2027.12.31.까지)',
   light:'경형자동차(배기량 1,000cc 미만 등). 취득세 75만원까지 면제, 초과분만 과세. (2027.12.31.까지)',
-  ev:'환경친화적 자동차법상 전기자동차. 취득세 140만원 이하 면제, 초과 시 140만원 공제. (2026.12.31.까지)',
+  ev:'환경친화적 자동차법상 전기자동차. 취득일 기준 한도까지 면제하고 초과분은 과세합니다. 2026년 취득분 140만원 / 2027년 90만원 / 2028~2029년 70만원. 2027년 이후 한도는 2026.12.29. 국회를 통과한 개정안 기준이며 공포 후 확정됩니다. 취득일을 입력하지 않으면 오늘을 기준으로 계산합니다.',
   fcev:'수소전기자동차. 취득세 140만원 이하 면제, 초과 시 140만원 공제. (2027.12.31.까지)',
   exchange:'제작결함으로 소비자분쟁해결기준·자동차안전하자심의위원회 중재에 따라 반납한 차와 같은 종류로 교환받는 자동차. 취득세 100% 면제(최소납부 배제·추징 없음). 단 교환 취득 세액이 종전 자동차 취득 시 납부한 세액을 초과하면 그 초과분은 과세(금전 환급받아 취득한 차는 제외). 2024.1.1. 이후 다른 감면과 중복 가능.',
   disaster:'천재지변, 그 밖의 불가항력으로 멸실·파손된 자동차를 멸실·파손일부터 2년 이내에 대체취득하는 경우 취득세 면제(최소납부 배제·추징 없음). 종전 자동차 가액을 초과하는 부분은 과세. (지특법 §92①)'
@@ -713,7 +729,7 @@ var GAMYEON_WARN={
   multi3:['공동명의 시 <b>가족이 아닌 제3자</b>와 공동명의면 감면 불가.','이미 다자녀 감면으로 등록한 차가 있으면 <b>추가 감면 불가</b>(양육 목적 1대 한정).','자녀가 <b>18세 이상</b>이 되어 요건을 벗어난 뒤 취득하면 대상 아님.','감면 후 1년 내 정당한 사유 없이 소유권 이전 시 추징될 수 있습니다.'],
   multi2:['가족이 아닌 제3자와 공동명의면 감면 불가.','양육 목적 1대 한정, 자녀 연령(18세 미만) 요건 확인.','감면 후 1년 내 소유권 이전 시 추징 주의.'],
   light:['경형 요건(배기량·규격)을 벗어나면 감면 대상 아닙니다.','감면 한도(75만원)를 넘는 고가 경차는 초과분이 과세됩니다.'],
-  ev:['감면 <b>일몰기한(2026.12.31.)</b>이 적용됩니다. 취득 시점 기준입니다.','감면 한도(140만원)를 초과하면 초과분은 과세됩니다.','환경친화적 자동차 요건(자동차등록증·인증) 확인.'],
+  ev:['감면 한도는 <b>취득일이 속한 연도</b>에 따라 다릅니다(2026년 140만원 · 2027년 90만원 · 2028~2029년 70만원).','한도를 초과하면 초과분은 과세됩니다.','환경친화적 자동차 요건(자동차등록증·인증) 확인.'],
   fcev:['감면 일몰기한(2027.12.31.)에 유의.','한도(140만원) 초과분은 과세.'],
   exchange:['교환 취득 세액이 <b>종전 납부세액을 초과</b>하면 초과분은 과세됩니다(종전 가액이 더 커도 환급 없음).','제작결함이 아닌 단순 변심·중고 교환은 대상이 아닙니다.','추징규정은 없으나 취득 당시 요건 충족 여부는 확인이 필요합니다.'],
   disaster:['<b>전기합선 화재·운행 중 교통사고·정비불량 화재</b> 등 과실 사고는 불가항력이 아니어서 대상이 아닙니다.','멸실·파손일부터 <b>2년</b>이 지나면 대상이 아닙니다.','종전 자동차 가액 초과분은 과세됩니다.']
@@ -782,7 +798,10 @@ function gamyeon(acq, base, rate){
     return {reduce:half,pay:acq-half,label:label,note:'취득세 50% 경감'};
   }
   if(v==='light'){ var rl=Math.min(acq,750000); return {reduce:rl,pay:acq-rl,label:label,note:'75만원 한도 면제'}; }
-  if(v==='ev'||v==='fcev'){ var re=Math.min(acq,1400000); return {reduce:re,pay:acq-re,label:label,note:'140만원 한도 면제'}; }
+  if(v==='ev'||v==='fcev'){
+    var eco=ecoCarCap(v, document.getElementById('c-acqdate').value), re=Math.min(acq,eco.cap);
+    return {reduce:re,pay:acq-re,label:label,note: eco.cap? eco.year+'년 취득분 · '+(eco.cap/10000)+'만원 한도 면제' : eco.year+'년 취득분 · 감면 기한 경과'};
+  }
   return {reduce:0,pay:acq,label:'',note:''};
 }
 
@@ -1478,7 +1497,9 @@ function appliedHtml(items){
     +'<span>적용 기준일 '+TAX_RULES.effectiveFrom+'</span>'
     +'<span>데이터 '+TAX_RULES.version+'</span>'
     +'<span>검토 '+TAX_RULES.reviewedAt+'</span>'
-    +'</div></div>';
+    +'</div>'
+    +(d.getFullYear()>TAX_RULES.valuationYear?'<div class="asof"><span>내장 시가표준액·공시가격은 '+TAX_RULES.valuationYear+'년 자료입니다. '+d.getFullYear()+'년 가격은 직접 확인해 입력하세요.</span></div>':'')
+    +'</div>';
 }
 
 /* 입력 순서 안내: 순서대로 짚어주되 막지 않음 */
@@ -1572,8 +1593,11 @@ function animateTotals(box){
   });
 }
 
-/* 납기말일 주말·공휴일 보정 (지방세기본법 §24) — 공휴일은 2026년 달력 내장(매년 갱신 필요) */
-var HOLIDAYS=['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-01','2026-03-02','2026-05-05','2026-05-24','2026-05-25','2026-06-06','2026-08-15','2026-08-17','2026-09-24','2026-09-25','2026-09-26','2026-10-03','2026-10-05','2026-10-09','2026-12-25'];
+/* 납기말일 주말·공휴일 보정 (지방세기본법 §24) — 공휴일은 2026·2027년 내장(매년 갱신 필요) */
+var HOLIDAYS=[
+  '2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-01','2026-03-02','2026-05-01','2026-05-05','2026-05-24','2026-05-25','2026-06-03','2026-06-06','2026-07-17','2026-08-15','2026-08-17','2026-09-24','2026-09-25','2026-09-26','2026-10-03','2026-10-05','2026-10-09','2026-12-25',
+  '2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-03-01','2027-05-01','2027-05-03','2027-05-05','2027-05-13','2027-06-06','2027-07-17','2027-07-19','2027-08-15','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-03','2027-10-04','2027-10-09','2027-10-11','2027-12-25','2027-12-27'
+];
 function isHoliday(d){
   var wd=d.getDay(); if(wd===0||wd===6) return true;
   var s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1697,6 +1721,18 @@ function prepayAvailable(dateStr){
   });
   return out;
 }
+/* 일할계산 (영 §126) — 본문: 연세액 × 일수 ÷ 연 총일수
+   단서: 사용연수 3년 이상 비영업 승용은 해당 기분세액 × 일수 ÷ 그 기분 총일수 */
+function autoProrate(start, end, Y, annual, half1, half2, byHalf){
+  var D=86400000, n=function(a,b){ return Math.max(0, Math.round((b-a)/D)+1); };
+  var y0=new Date(Y,0,1), m1=new Date(Y,5,30), m2=new Date(Y,6,1), y1=new Date(Y,11,31), v;
+  if(byHalf){
+    var o1=n(start>y0?start:y0, end<m1?end:m1), o2=n(start>m2?start:m2, end<y1?end:y1);
+    v=half1*o1/n(y0,m1)+half2*o2/n(m2,y1);
+  } else v=annual*n(start,end)/n(y0,y1);
+  v=Math.floor(v/10+1e-9)*10;
+  return v<2000?0:v;
+}
 function autoDailyDays(){
   var ev=pressed('au-mode'), rd=document.getElementById('au-eventdate').value;
   var lab=document.getElementById('au-event-datelabel'), hint=document.getElementById('au-event-hint');
@@ -1712,7 +1748,7 @@ function autoDailyDays(){
   else { start=y0; end=ed; } // scrap
   var days=Math.round((end-start)/86400000)+1; if(days<0)days=0; if(days>total)days=total;
   var f=function(d){return (d.getMonth()+1)+'.'+d.getDate();};
-  return {days:days,total:total,Y:Y,period:f(start)+' ~ '+f(end)};
+  return {days:days,total:total,Y:Y,start:start,end:end,ev:ed,period:f(start)+' ~ '+f(end)};
 }
 
 /* ===== 랜딩 ↔ 계산기 ===== */
@@ -1735,7 +1771,28 @@ function goHome(){
 }
 
 /* ===== 자동차세 (소유분 정기분) ===== */
-var AUTO_PREPAY={ '0':0, '1':0.0458, '3':0.0376, '6':0.0251, '9':0.0125 };
+/* 연납 공제 (지방세법 §128③ · 이자율 5%는 영 §125⑥)
+   1·3월: 연세액 × 납부기한 다음 날~12.31. 일수 ÷ 365(윤년 366) × 5%
+   6월: 제2기분 × 5% / 9월: 제2기분 × 92 ÷ 184 × 5% */
+var PREPAY_RATE=0.05;
+function prepayDiscount(m, annual, second, year){
+  var leap=(year%4===0&&year%100!==0)||year%400===0, total=leap?366:365, v=0;
+  if(m==='1') v=annual*(total-31)/total*PREPAY_RATE;
+  else if(m==='3') v=annual*275/total*PREPAY_RATE;
+  else if(m==='6') v=second*PREPAY_RATE;
+  else if(m==='9') v=second*92/184*PREPAY_RATE;
+  return Math.floor(v/10+1e-9)*10;
+}
+/* 과세연도: 사유발생일이 있으면 그 해, 연납은 신청기간이 지났으면 다음 해, 그 밖에는 올해 */
+function autoTaxYear(){
+  var m=pressed('au-mode'), now=new Date(), y=now.getFullYear();
+  if(m==='prepay'){
+    var p={'1':[0,31],'3':[2,31],'6':[5,30],'9':[8,30]}[document.getElementById('au-prepay').value];
+    return (p && now>new Date(y,p[0],p[1],23,59,59)) ? y+1 : y;
+  }
+  var ev=document.getElementById('au-eventdate').value;
+  return (m!=='full' && ev) ? Number(ev.slice(0,4)) : y;
+}
 var AUTO_VAN={ // 승합 [영업, 비영업]
   soilban:[25000,65000], daeilban:[42000,115000], sojeonse:[50000,null], daejeonse:[70000,null], gosok:[100000,null]
 };
@@ -1745,13 +1802,10 @@ var AUTO_TRUCK=[ // [상한kg, 영업, 비영업]
   [5000,22500,79500],[8000,36000,130500],[10000,45000,157500]
 ];
 var AUTO_SPECIAL={ so:[13500,58500], dae:[36000,157500] };
-/* 이륜자동차 자동차세: 과세대상 125cc 초과 (지방세법 §127①4) */
+/* 이륜자동차 자동차세: 125cc 초과(전기 12kW 초과) · 배기량 무관 단일세액 (지방세법 §127①7, 영 §123 6호) */
 function autoMotoTax(cc, biz){
   if(cc<=125) return {tax:0, label:'125cc 이하 → 자동차세 비과세'};
-  if(biz) return {tax:3300, label:'영업용 이륜 정액'};
-  if(cc<=260) return {tax:18000, label:'125cc 초과~260cc 이하'};
-  if(cc<=1000) return {tax:36000, label:'260cc 초과~1,000cc 이하'};
-  return {tax:54000, label:'1,000cc 초과 대형이륜'};
+  return biz ? {tax:3300, label:'3륜 이하 소형자동차 · 영업용 정액'} : {tax:18000, label:'3륜 이하 소형자동차 · 비영업용 정액'};
 }
 var AUTO_SPECIAL_NM={so:'소형특수',dae:'대형특수'};
 
@@ -1829,37 +1883,47 @@ function autoCalc(){
   }
 
   // 차령 반영: 연식별 세액 자동 차감 (비영업 승용 내연만)
-  var reduceRate=0, ageYears=0, giSan='', ageMissing=false, futureReg=false;
+  var taxYear=autoTaxYear();
+  var reduceRate=0, ageYears=0, age1=0, age2=0, r1=0, r2=0, giSan='', ageMissing=false, futureReg=false;
   if(ageEligible){
     var rd=document.getElementById('au-regdate').value;
     if(!rd) ageMissing=true;
     if(rd){
       var d=new Date(rd+'T00:00:00'), ry=d.getFullYear(), rm=d.getMonth()+1;
       giSan = (rm<=6)?'1월 1일':'7월 1일';
-      ageYears = 2026 - ry + 1; if(ageYears>12) ageYears=12;
-      if(ageYears<1){ ageYears=0; futureReg=true; reduceRate=0; }
-      if(ageYears>=TAX_RULES.ageRelief.startYear){ reduceRate = Math.min(TAX_RULES.ageRelief.max, TAX_RULES.ageRelief.perYear*(ageYears-2)); }
+      // 영 §122② — 7~12월 기산은 제1기분 차령이 1년 적음
+      age2 = taxYear - ry + 1; age1 = (rm<=6)? age2 : age2-1;
+      if(age2<1) futureReg=true;
+      age1=Math.max(0,Math.min(12,age1)); age2=Math.max(0,Math.min(12,age2));
+      var rr=function(n){ return n>=TAX_RULES.ageRelief.startYear ? Math.min(TAX_RULES.ageRelief.max, TAX_RULES.ageRelief.perYear*(n-2)) : 0; };
+      r1=rr(age1); r2=rr(age2); ageYears=age2; reduceRate=r2;
     }
   }
-  var reduced = Math.floor(base*(1-reduceRate)/10)*10;
-  var edu = eduApplies ? Math.floor(reduced*0.30/10)*10 : 0;
-  var annual = reduced + edu;
+  var pctOf=function(r){ return Math.round(r*100)+'%'; };
+  var ageTxt = age1===age2 ? ageYears+'년' : '1기 '+age1+'년·2기 '+age2+'년';
+  var cutTxt = r1===r2 ? pctOf(r2) : '1기 '+pctOf(r1)+'·2기 '+pctOf(r2);
+  // 기분세액 = A/2 − (A/2 × 5%)(n−2)
+  var tax1, tax2;
+  if(r1||r2){ tax1=Math.floor(base/2*(1-r1)/10+1e-9)*10; tax2=Math.floor(base/2*(1-r2)/10+1e-9)*10; }
+  else { var b10=Math.floor(base/10)*10; tax1=Math.floor(b10/2/10)*10; tax2=b10-tax1; }
+  var edu1 = eduApplies ? Math.floor(tax1*0.30/10+1e-9)*10 : 0, edu2 = eduApplies ? Math.floor(tax2*0.30/10+1e-9)*10 : 0;
+  var reduced = tax1+tax2, edu = edu1+edu2, annual = reduced+edu;
+  var half1=tax1+edu1, half2=tax2+edu2;
 
-  var pv=document.getElementById('au-prepay').value, prate=AUTO_PREPAY[pv]||0;
-  var discount = prate? Math.floor(annual*prate/10)*10 : 0;
+  var pv=document.getElementById('au-prepay').value;
+  var discount = prepayDiscount(pv, annual, half2, taxYear), prate = annual? discount/annual : 0;
   var payable = annual - discount;
 
   var h='<div class="receipt-head">자동차세 산정 (연세액)</div>';
   h+='<div class="row"><div class="rk">자동차세 본세<small>'+info+' · 지방세법 §127</small></div><div class="rv">'+won(base)+' 원</div></div>';
-  if(reduceRate>0) h+='<div class="row sub"><div class="rk">차령 반영 (연식)<small>차령 '+ageYears+'년 · 세액 '+Math.round(reduceRate*100)+'% 차감 · 기산일 '+giSan+' · 자동 적용</small></div><div class="rv">−'+won(base-reduced)+' 원</div></div>';
+  if(reduceRate>0) h+='<div class="row sub"><div class="rk">차령 반영 (연식)<small>'+taxYear+'년 과세 · 차령 '+ageTxt+' · 세액 '+cutTxt+' 차감</small></div><div class="rv">−'+won(base-reduced)+' 원</div></div>';
   if(ageMissing){
     h+='<div class="warn" style="margin-top:12px"><b>최초 등록일 미입력</b> — 현재는 <b>차령 미반영</b> 금액입니다. 비영업 승용은 차령 3년째부터 세액이 매년 5%씩(최대 50%) 줄어드니, 등록일을 입력하면 실제 세액이 더 낮아질 수 있습니다.</div>';
   }
-  if(futureReg){ h+='<div class="warn" style="margin-top:12px"><b>등록일이 미래 날짜</b> — 최초 등록일이 기준연도(2026) 이후입니다. 차령 반영 없이 <b>신차 기준</b>으로 계산했습니다. 등록일을 확인하세요.</div>'; }
+  if(futureReg){ h+='<div class="warn" style="margin-top:12px"><b>등록일이 미래 날짜</b> — 최초 등록일이 과세연도('+taxYear+') 이후입니다. 차령 반영 없이 <b>신차 기준</b>으로 계산했습니다. 등록일을 확인하세요.</div>'; }
   if(reduceRate>0){
-    var half=Math.floor(reduced/2/10)*10;
-    h+='<div class="row sub"><div class="rk">제1기분 (1~6월)<small>A/2 − (A/2 × 5%)(n−2), 차령 '+ageYears+'년</small></div><div class="rv">'+won(half)+' 원</div></div>';
-    h+='<div class="row sub"><div class="rk">제2기분 (7~12월)</div><div class="rv">'+won(reduced-half)+' 원</div></div>';
+    h+='<div class="row sub"><div class="rk">제1기분 (1~6월)<small>A/2 − (A/2 × 5%)(n−2), 차령 '+age1+'년</small></div><div class="rv">'+won(tax1)+' 원</div></div>';
+    h+='<div class="row sub"><div class="rk">제2기분 (7~12월)<small>차령 '+age2+'년</small></div><div class="rv">'+won(tax2)+' 원</div></div>';
   }
   if(eduApplies) h+='<div class="row"><div class="rk">지방교육세<small>자동차세 × 30% · §150,§151</small></div><div class="rv">'+won(edu)+' 원</div></div>';
   else h+='<div class="row sub"><div class="rk">지방교육세<small>비영업 승용만 부과 → 해당 없음</small></div><div class="rv">0 원</div></div>';
@@ -1869,22 +1933,22 @@ function autoCalc(){
     var dd=autoDailyDays();
     if(!dd){ h+='<div class="info">사유 발생일을 입력하면 일할세액이 표시됩니다.</div>'; }
     else {
-      var prorated=Math.floor(annual*dd.days/dd.total/10)*10, buseng=(prorated<2000);
-      if(buseng) prorated=0;
+      var byHalf=(dd.ev.getMonth()<6?age1:age2)>=3;
+      var prorated=autoProrate(dd.start,dd.end,dd.Y,annual,half1,half2,byHalf), buseng=(prorated===0);
       var evNm={new:'신규등록',sell:'매도(이전등록)',buy:'매수(이전등록)',scrap:'말소·폐차'}[pressed('au-mode')];
       var payerNm={new:'신규등록 · 소유기간 일할',sell:'매도인 납부분 · 소유기간 일할',buy:'매수인 납부분 · 소유기간 일할',scrap:'말소·폐차 · 소유기간 일할'}[pressed('au-mode')]||'소유기간 일할';
       h+='<div class="docs" style="margin-top:20px"><h4>'+payerNm+'</h4>';
       h+='<div class="row" style="padding-top:6px"><div class="rk">연세액</div><div class="rv">'+won(annual)+' 원</div></div>';
       h+='<div class="row"><div class="rk">과세기간<small>'+evNm+'</small></div><div class="rv" style="font-size:12.5px">'+dd.period+'</div></div>';
-      h+='<div class="row"><div class="rk">보유일수<small>'+dd.Y+'년 '+dd.total+'일 기준</small></div><div class="rv">'+dd.days+'일</div></div>';
+      h+='<div class="row"><div class="rk">보유일수<small>'+(byHalf?'기분별 일할 · 영 §126 단서':dd.Y+'년 '+dd.total+'일 기준')+'</small></div><div class="rv">'+dd.days+'일</div></div>';
       h+='<div class="total" style="margin-top:10px"><span class="tk">'+({buy:'매수인 납부세액',sell:'매도인 납부세액',new:'신규등록분 납부세액',scrap:'말소분 납부세액'}[pressed('au-mode')]||'일할 납부세액')+'</span><span class="tv" style="color:var(--teal)">'+won(prorated)+'<span class="u">원</span></span></div>';
       if(buseng) h+='<div class="sub">일할세액 2,000원 미만 → 소액부징수(0원).</div>';
       // 매도/매수: 양 당사자 안분 내역 동시 표시
       if(pressed('au-mode')==='sell'||pressed('au-mode')==='buy'){
         var sellDays=dd.total-dd.days, buyDays=dd.days;
         if(pressed('au-mode')==='sell'){ sellDays=dd.days; buyDays=dd.total-dd.days; }
-        var sellTax=Math.floor(annual*sellDays/dd.total/10)*10, buyTax=Math.floor(annual*buyDays/dd.total/10)*10;
-        if(sellTax<2000) sellTax=0; if(buyTax<2000) buyTax=0;
+        var sellTax=autoProrate(new Date(dd.Y,0,1),new Date(dd.Y,dd.ev.getMonth(),dd.ev.getDate()-1),dd.Y,annual,half1,half2,byHalf);
+        var buyTax=autoProrate(dd.ev,new Date(dd.Y,11,31),dd.Y,annual,half1,half2,byHalf);
         h+='</div><div class="docs" style="margin-top:20px"><h4>양 당사자 안분 내역</h4>';
         h+='<div class="row" style="padding-top:6px"><div class="rk">매도인 (양도인)<small>1.1 ~ 이전등록일 전날 · '+sellDays+'일</small></div><div class="rv">'+won(sellTax)+' 원</div></div>';
         h+='<div class="row"><div class="rk">매수인 (양수인)<small>이전등록일 ~ 12.31 · '+buyDays+'일</small></div><div class="rv">'+won(buyTax)+' 원</div></div>';
@@ -1901,8 +1965,8 @@ function autoCalc(){
       var pre=document.getElementById('au-prepaid');
       document.getElementById('au-prepaid-when').classList.toggle('hidden', !(pre&&pre.checked));
       if(pre && pre.checked && (pressed('au-mode')==='sell'||pressed('au-mode')==='scrap')){
-        var pm=document.getElementById('au-prepaid-month').value, pr=AUTO_PREPAY[pm]||0;
-        var paid=annual-Math.floor(annual*pr/10)*10;
+        var pm=document.getElementById('au-prepaid-month').value, pd=prepayDiscount(pm,annual,half2,dd.Y), pr=annual?pd/annual:0;
+        var paid=annual-pd;
         var refund=paid-prorated; if(refund<0) refund=0;
         h+='</div><div class="docs" style="margin-top:20px;border-color:var(--teal)"><h4>연납 환급액</h4>';
         h+='<div class="row" style="padding-top:6px"><div class="rk">이미 낸 연납액<small>'+pm+'월 연납 · 공제 '+(pr*100).toFixed(2)+'% 적용</small></div><div class="rv">'+won(paid)+' 원</div></div>';
@@ -1910,19 +1974,19 @@ function autoCalc(){
         h+='<div class="total" style="margin-top:10px"><span class="tk">환급 예상액</span><span class="tv" style="color:var(--teal)">'+won(refund)+'<span class="u">원</span></span></div>';
         h+='<div class="sub">말소·이전등록일 기준으로 관할 지자체가 환부결정 후 지급합니다(위택스 환급신청 가능).</div>';
       }
-      h+='<div class="sub">양도일 당일은 양수인 부담. 차령 3년↑ 비영업 승용은 기분별 정밀계산과 소액 차이가 날 수 있어 위택스에서 확정됩니다.</div></div>';
+      h+='<div class="sub">양도일 당일은 양수인 부담입니다. 확정 세액은 위택스에서 확인합니다.</div></div>';
     }
   } else if(_m==='prepay' && prate>0){
-    h+='<div class="docs" style="margin-top:20px"><h4>연납 적용</h4>';
+    h+='<div class="docs" style="margin-top:20px"><h4>'+taxYear+'년 연납 적용</h4>';
     h+='<div class="row" style="padding-top:6px"><div class="rk">연세액</div><div class="rv">'+won(annual)+' 원</div></div>';
     h+='<div class="row"><div class="rk">연납 공제<small>'+pv+'월 · '+(prate*100).toFixed(2)+'%</small></div><div class="rv">−'+won(discount)+' 원</div></div>';
     h+='<div class="total" style="margin-top:10px"><span class="tk">연납 납부액</span><span class="tv" style="color:var(--teal)">'+won(payable)+'<span class="u">원</span></span></div></div>';
   } else {
-    var h1=Math.floor(annual/2/10)*10, h2=annual-h1;
+    var h1=half1, h2=half2;
     h+='<div class="docs" style="margin-top:20px"><h4>기분별 납부 안내</h4>';
     h+='<div class="row" style="padding-top:6px"><div class="rk">제1기분 (1~6월분)<small>납기 6월 16일 ~ 6월 30일</small></div><div class="rv">'+won(h1)+' 원</div></div>';
     h+='<div class="row"><div class="rk">제2기분 (7~12월분)<small>납기 12월 16일 ~ 12월 31일</small></div><div class="rv">'+won(h2)+' 원</div></div>';
-    if(annual<=100000) h+='<div class="sub">연세액 10만원 이하는 제1기분에 <b>전액 부과</b>할 수 있습니다(§128④).</div>';
+    if(reduced<=100000) h+='<div class="sub">연세액 10만원 이하는 제1기분에 <b>전액 부과</b>할 수 있으며, 이때 제2기분 세액의 5%를 공제합니다(§128④).</div>';
     else h+='<div class="sub">분할납부 신청 시 각 기분의 1/2을 3월 16~31일, 9월 16~30일에 나눠 낼 수 있습니다(§128①).</div>';
     h+='</div>';
   }
@@ -1986,7 +2050,7 @@ function autoCalc(){
     ['용도', biz?'영업용':'비영업용'],
     ['차종', {passenger:'승용',van:'승합',truck:'화물',special:'특수',moto:'이륜'}[kind]],
     ['과세 근거', info],
-    ['차령', (ageYears? ageYears+'년 (세액 '+Math.round(reduceRate*100)+'% 차감)' : (ageEligible?'미입력':'해당 없음'))],
+    ['차령', (ageYears? ageTxt+' (세액 '+cutTxt+' 차감)' : (ageEligible?'미입력':'해당 없음'))],
     ['지방교육세', eduApplies?'30% 부과':'해당 없음'],
     ['연납 공제', (pressed('au-mode')==='prepay'&&prate>0)?((prate*100).toFixed(2)+'%'):'미적용'],
     ['비과세·감면', (relief&&relief!=='none')?'신청 대상':'없음']
@@ -2002,7 +2066,7 @@ function autoCalc(){
     ['차종', {passenger:'승용',van:'승합',truck:'화물',special:'특수',moto:'이륜'}[kind]],
     ['과세 기준', info],
     ['지방교육세', eduApplies?'자동차세 × 30%':'해당 없음'],
-    ['차령 반영', reduceRate>0? ('차령 '+ageYears+'년 · '+Math.round(reduceRate*100)+'% 차감') : (ageMissing?'미입력(미반영)':'해당 없음')],
+    ['차령 반영', reduceRate>0? ('차령 '+ageTxt+' · '+cutTxt+' 차감') : (ageMissing?'미입력(미반영)':'해당 없음')],
     ['연납', prate>0? (document.getElementById('au-prepay').value+'월 · '+(prate*100).toFixed(2)+'% 공제') : '미적용'],
     ['비과세·감면', (ntx!=='none'?'비과세':'') || (relief!=='none'?'감면 검토':'해당 없음')]
   ]);

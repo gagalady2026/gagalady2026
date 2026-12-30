@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Gothic+A1:wght@300;400;500;600&display=swap" rel="stylesheet">
 <title>지방세 실무 계산기 · LOCAL TAX</title>
 <meta name="description" content="취득세·자동차세·등록면허세·재산세·가산세를 2026년 지방세법 기준으로 계산합니다. 공시가격 자동조회, 감면·연납·일할계산까지 반영한 지방세 실무 계산 도구.">
-<meta name="build" content="2026.07.27">
+<meta name="build" content="2026.12.30">
   <meta name="theme-color" content="#EEEAE2">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="LOCAL TAX · 지방세 실무 계산기">
 <meta name="twitter:description" content="취득세 · 자동차세 · 등록면허세 · 재산세 · 가산세 — 2026년 지방세법 기준 실무 계산 도구">
 <meta name="twitter:image" content="https://gagalady2026.github.io/gagalady2026/og.png">
-<link rel="stylesheet" href="styles.css?v=20260727">
+<link rel="stylesheet" href="styles.css?v=20261230">
 </head>
 <body>
 <div class="wrap">
@@ -557,8 +557,8 @@
               <label class="lbl">이미 낸 연납 시기</label>
               <select id="au-prepaid-month" onchange="autoCalc()">
                 <option value="1">1월 연납 (−4.58%)</option>
-                <option value="3">3월 연납 (−3.76%)</option>
-                <option value="6">6월 연납 (−2.51%)</option>
+                <option value="3">3월 연납 (−3.77%)</option>
+                <option value="6">6월 연납 (−2.50%)</option>
                 <option value="9">9월 연납 (−1.25%)</option>
               </select>
               <div class="hint">이미 낸 연납액에서 <b>보유기간분을 뺀 나머지가 환급</b>됩니다. 말소·이전등록일 기준으로 자동 환부 결정 후 지급됩니다.</div>
@@ -633,7 +633,7 @@
         <div id="au-moto" class="hidden">
           <div class="field"><label class="lbl">배기량 (cc)</label>
             <div class="money-wrap"><input type="text" id="au-moto-cc" inputmode="numeric" placeholder="0" oninput="fmt(this);autoCalc()"><span class="won">cc</span></div>
-            <div class="hint">자동차세 과세대상은 <b>125cc 초과</b> 이륜자동차입니다(125cc 이하는 비과세). 비영업 125cc초과~260cc 18,000원 / 260cc초과~1,000cc 36,000원 / 1,000cc 초과 54,000원, 영업용 3,300원.</div>
+            <div class="hint">자동차세 과세대상은 <b>125cc 초과</b> 이륜자동차입니다(125cc 이하는 비과세). 세액은 배기량과 관계없이 비영업용 18,000원, 영업용 3,300원입니다(§127①7). 전기 이륜차는 최고정격출력 12kW 초과가 과세대상입니다.</div>
           </div>
         </div>
 
@@ -697,12 +697,12 @@
 
         <div id="au-prepay-wrap">
         <div class="grp-h"><span>연납</span><span class="en">Prepay</span></div>
-        <div class="field"><label class="lbl">연납 신청 시기 <span class="tip" tabindex="0" data-tip="연세액(본세+교육세)을 미리 내면 남은 기간에 대해 공제받습니다. 2026년 공제율: 1월 4.58% / 3월 3.76% / 6월 2.51% / 9월 1.25%. 공제율은 매년 개정됩니다.">?</span></label>
+        <div class="field"><label class="lbl">연납 신청 시기 <span class="tip" tabindex="0" data-tip="연세액(본세+교육세)을 미리 내면 남은 기간에 대해 공제받습니다. 이자율 5% 기준으로 1월 약 4.58% / 3월 약 3.77% / 6월 약 2.5% / 9월 약 1.25%입니다. 올해 신청기간이 지난 달을 고르면 다음 해 기준으로 계산합니다.">?</span></label>
           <select id="au-prepay" onchange="autoCalc()">
             <option value="0">연납 안 함 (6·12월 정기분)</option>
             <option value="1">1월 연납 (−4.58%)</option>
-            <option value="3">3월 연납 (−3.76%)</option>
-            <option value="6">6월 연납 (−2.51%)</option>
+            <option value="3">3월 연납 (−3.77%)</option>
+            <option value="6">6월 연납 (−2.50%)</option>
             <option value="9">9월 연납 (−1.25%)</option>
           </select>
           
@@ -727,9 +727,9 @@
         <li><b>지방교육세</b> = 자동차세 × 30%, <b>비영업 승용차에만</b> 부과(지방세법 §151). 승합·화물·특수·영업용은 없음.</li>
         <li><b>비과세(§126)</b> — 국가·지자체의 국방·경호·소방·환자수송·청소·도로공사용, 주한외교기관 사용, 수출된 자동차, 폐차 증명 자동차, 공매 진행 중 자동차 등. 수출·폐차·공매는 신청 필요(령 §121③).</li>
         <li><b>감면</b> — 장애인(§17)·국가유공자 상이1~7급(§29④)은 <b>전액면제</b>, 보훈보상대상자는 <b>50% 경감</b>. 대상: 2,000cc 이하 또는 7~10인승 승용 / 15인승 이하 승합 / 1톤 이하 화물 / 이륜 중 <b>1대</b>. 등록 1년 내 이전·세대분리 시 추징(§17 일몰 2027.12.31).</li>
-        <li><b>차령 반영(연식)</b> — 비영업 승용은 차령 3년째부터 세액이 매년 5%씩 자동 차감(최대 50%, 12년 상한). <b>감면과 달리 신청·요건이 없고 자동 적용</b>됩니다. 각 기분세액 = A/2 − (A/2×5%)(n−2) (§127①2). <b>일할계산</b> = 연세액 × 보유일수 ÷ 총일수(§128⑤·령§126). <b>연납 공제(2026)</b> 1월 4.58 / 3월 3.76 / 6월 2.51 / 9월 1.25%.</li>
+        <li><b>차령 반영(연식)</b> — 비영업 승용은 차령 3년째부터 세액이 매년 5%씩 자동 차감(최대 50%, 12년 상한). <b>감면과 달리 신청·요건이 없고 자동 적용</b>됩니다. 각 기분세액 = A/2 − (A/2×5%)(n−2) (§127①2). <b>일할계산</b> = 연세액 × 보유일수 ÷ 총일수(§128⑤·령§126). 비영업 승용 차령 3년 이상은 해당 기분세액 × 일수 ÷ 그 기분 총일수(령§126 단서). <b>연납 공제</b>(§128③·령§125⑥, 이자율 5%) 1월 4.58 / 3월 3.77 / 6월은 제2기분의 5% / 9월은 제2기분의 2.5%.</li>
       </ul>
-      <div class="disc">※ 승합·화물·특수차는 정액·적재중량 기준이라 이 계산기(승용 중심)에 미포함입니다. 실제 세액·연납 공제율은 매년 바뀌며 위택스(wetax.go.kr)에서 차량번호로 확정 조회할 수 있습니다.</div>
+      <div class="disc">※ 승합·화물·특수·이륜차는 정액 또는 적재정량 기준으로 계산합니다. 조례로 세율이 다를 수 있으며 위택스(wetax.go.kr)에서 차량번호로 확정 조회할 수 있습니다.</div>
     </div>
   
     <section class="legal-basis">
@@ -834,6 +834,11 @@
           <div class="hint">공동명의면 본인 지분만 입력하세요. 재산세는 지분별로 안분됩니다.</div>
         </div>
 
+        <div class="field"><label class="lbl">작년 공시가격<span class="opt">선택</span></label>
+          <div class="money-wrap"><input type="text" id="j-prevg" inputmode="numeric" placeholder="0" oninput="fmt(this);jaeCalc()"><span class="won">원</span></div>
+          <div class="hint">입력하면 과세표준상한제(§110③)를 반영합니다. 공시가격이 약 5% 넘게 오른 주택은 과세표준이 낮아집니다.</div>
+        </div>
+
         <div class="field"><label class="lbl">작년 재산세액<span class="opt">선택</span></label>
           <div class="money-wrap"><input type="text" id="j-prev" inputmode="numeric" placeholder="0" oninput="fmt(this);jaeCalc()"><span class="won">원</span></div>
           <div class="hint">작년 고지서에서 <b>지방교육세와 지역자원시설세를 제외한 재산세액</b>을 입력하세요. 7월과 9월에 나누어 납부했다면 두 금액을 합산합니다. 입력하면 작년 세액을 기준으로 보정한 예상액을 계산합니다.</div>
@@ -884,6 +889,7 @@
         <div><dt>세율</dt><dd>표준세율 0.1~0.4% 누진 · 1세대 1주택(9억 이하) 특례세율 0.05~0.35%</dd></div>
         <div><dt>부가 세목</dt><dd>도시지역분 0.14% · 지방교육세 20%</dd></div>
         <div><dt>관련 법령</dt><dd>지방세법 제110조 ~ 제113조 · 시행령 제109조</dd></div>
+        <div><dt>과세표준상한</dt><dd>작년 공시가격 × 올해 공정시장가액비율 + 올해 과세표준의 5% (제110조③ · 시행령 제109조의2)</dd></div>
         <div><dt>세부담상한</dt><dd>기존 주택은 전년 세액의 105~130% 한도 (제122조 · 2028년까지 경과조치)</dd></div>
         <div><dt>납부 시기</dt><dd>7월(1/2) · 9월(1/2) 분할 (세액 20만원 이하 시 7월 전액) · 250만원 초과 시 3개월 이내 분납 가능(제118조)</dd></div>
       </dl>
@@ -995,13 +1001,13 @@
     <div class="fr">
       2026 시가표준액 · 지방세법 기준 · 실무 참고용 개산<br>
       확정 세액은 <a href="https://www.wetax.go.kr" target="_blank" rel="noopener">위택스(wetax.go.kr)</a>에서 확인할 수 있습니다.<br>
-      <span style="opacity:.6;letter-spacing:.1em;">VERSION 2026.07</span>
+      <span style="opacity:.6;letter-spacing:.1em;">VERSION 2026.12</span>
     </div>
   </footer>
   </div><!-- /#app -->
 </div>
 
-<script src="app.js?v=20260727"></script>
+<script src="app.js?v=20261230"></script>
 <div id="sticky-total" onclick="var r=document.querySelector('#m-chwi .card h2'); var boxes={car:'c-result',machine:'mc-result',moto:'mt-result'}; var el=document.getElementById(boxes[pressed('c-target')]); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});">
   <div class="st-in"><span class="st-l" id="st-label">신고·납부할 세액</span><span class="st-v" id="st-value">0원</span></div>
 </div>

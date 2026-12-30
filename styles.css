@@ -325,8 +325,7 @@
 
   /* 브랜드 마크 (이동준 로고) */
   .brandmark{height:18px;width:auto;flex:none;display:inline-block;vertical-align:middle;margin-right:10px;position:relative;top:-1px;}
-  .lp-mark{position:absolute;left:50%;top:0;transform:translateX(-50%);height:19px;width:auto;flex:none;display:block;margin:0;}
-  @media(max-width:680px){ .lp-mark{height:16px;} }
+  .lp-mark{flex:none;display:block;margin:0;}
 
   /* ===== 적용 기준 요약 ===== */
   
