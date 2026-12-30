@@ -51,8 +51,8 @@ var WORKLIST={
   auto:['영업용·비영업용 구분 확인','연납 신청 여부 확인','말소·이전등록 여부(일할 대상) 확인','차령(연식) 기산일 확인','비과세·감면 대상 여부 확인']
 };
 var NEXTCALC={
-  jae:[['취득세 계산','chwi'],['등록면허세','deung']],
-  deung:[['취득세 계산','chwi'],['신고납부분 가산세','shingo']],
+  jae:[['자동차 취득세','취득 시 1회 납부',"enter('chwi','car')"],['등록면허세','등기·등록 시',"enter('deung')"]],
+  deung:[['자동차 취득세','취득 시 1회 납부',"enter('chwi','car')"],['신고납부분 가산세','기한 넘겼을 때',"enter('shingo')"]],
   car:[['자동차세 계산','보유 중 매년 내는 세금',"enter('auto')"],['신고납부분 가산세','기한 넘겼을 때',"enter('shingo')"],['다른 차량 계산','입력 초기화',"resetInputs()"]],
   machine:[['고지분 체납 가산세','고지서 미납 시',"enter('gozi')"],['자동차 취득세','승용·승합·화물',"enter('chwi','car')"]],
   moto:[['자동차세 계산','125cc 초과 과세',"enter('auto')"],['자동차 취득세','승용·승합·화물',"enter('chwi','car')"]],
@@ -68,33 +68,21 @@ function nextCalcHtml(k){
   var items=NEXTCALC[k]||[];
   if(!items.length) return '';
   return '<div class="nextcalc"><div class="nc-h">다음으로 많이 하는 계산</div>'+
-    items.map(function(x){return '<a onclick="'+x[2]+'"><span><b style="font-weight:600">'+x[0]+'</b> <span style="color:var(--muted);font-size:12px;margin-left:6px">'+x[1]+'</span></span><span class="nc-ar">→</span></a>';}).join('')+'</div>';
+    items.map(function(x){return '<a onclick="'+x[2]+'"><span><b style="font-weight:600">'+x[0]+'</b> <span style="color:var(--text-muted);font-size:12px;margin-left:6px">'+x[1]+'</span></span><span class="nc-ar">→</span></a>';}).join('')+'</div>';
 }
 
 function pressed(group){var b=document.querySelector('#'+group+' button[aria-pressed="true"]');return b?b.dataset.v:null;}
-var TAXNAME={chwi:'취득세',auto:'자동차세',deung:'등록면허세',jae:'재산세',gozi:'체납가산세',shingo:'신고가산세',faq:'안내'};
-function toggleTabs(){
-  var el=document.getElementById('tabs'), btn=document.getElementById('tabbar-btn');
-  var open=el.hasAttribute('hidden');
-  if(open){ el.removeAttribute('hidden'); } else { el.setAttribute('hidden',''); }
-  btn.setAttribute('aria-expanded', open?'true':'false');
-}
 function sw(m){
-  var now=document.getElementById('tabnow');
-  if(now && TAXNAME[m]) now.textContent=TAXNAME[m];
-  var el=document.getElementById('tabs'), btn=document.getElementById('tabbar-btn');
-  if(el){ el.setAttribute('hidden',''); }
-  if(btn){ btn.setAttribute('aria-expanded','false'); }
-  return sw_(m);
-}
-function sw_(m){
   ['chwi','auto','deung','jae','gozi','shingo','faq'].forEach(function(x){
     var el=document.getElementById('m-'+x);
     el.classList.toggle('hidden',x!==m);
     document.getElementById('t-'+x).setAttribute('aria-selected',x===m);
     if(x===m){ el.classList.remove('anim'); void el.offsetWidth; el.classList.add('anim'); }
   });
-  if(m!=='chwi') updateSticky('',null);
+  // 하단 결과 막대를 현재 세목 값으로 다시 맞춤
+  document.getElementById('sticky-total').style.display='none';
+  if(m!=='chwi') syncSticky();
+  else ({car:cCalc,machine:mCalc,moto:mtCalc}[pressed('c-target')])();
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -335,7 +323,7 @@ function jaeCalc(){
     +'<small>'+(capped?('작년 세액 반영 전 산출액 '+won(rawSum)+'원')
                       :'작년 재산세액을 입력하면 세부담상한을 반영해 보정합니다.')+'</small></div>'
     +'<strong class="result-total-value"><em>약</em> '+won(sumS)+'원</strong></div>';
-  h+='<div class="docs" style="margin-top:24px"><h4>참고</h4><ul style="margin:6px 0 0;padding-left:16px;font-size:12px;color:var(--muted);line-height:1.85;">'
+  h+='<div class="docs" style="margin-top:24px"><h4>참고</h4><ul>'
     +'<li>과세기준일은 <b>6월 1일</b>이며, 그날 소유자에게 그해 재산세가 부과됩니다.</li>'
     +'<li>주택분은 <b>7월(1/2)·9월(1/2)</b>에 나눠 부과되며, 세액 20만원 이하면 7월에 전액 부과됩니다.</li>'
     +'<li><b>2026년 6월 1일 과세분</b> 기준입니다. 1세대 1주택 특례세율(§111의2)과 공정시장가액비율 43~45%(영 §109)는 2027년분 연장이 확정되지 않았습니다(2026.12.30. 확인).</li>'
@@ -500,7 +488,7 @@ function deungCalc(){
     h+='<div class="row"><div class="rk">지방교육세<small>등록면허세의 20% (§151①2)</small></div><div class="rv">'+won(edu)+' 원</div></div>';
   }
   h+='<div class="total"><span class="tk">신고·납부할 세액</span><span class="tv">'+won(tot)+'<small>원</small></span></div>';
-  h+='<div class="docs" style="margin-top:24px"><h4>참고</h4><ul style="margin:6px 0 0;padding-left:16px;font-size:12px;color:var(--muted);line-height:1.85;">'
+  h+='<div class="docs" style="margin-top:24px"><h4>참고</h4><ul>'
    +'<li>등기·등록을 하기 전까지 신고·납부합니다(§30).</li>'
    +'<li>대도시(과밀억제권역) 법인 설립·전입·지점 설치는 <b>3배 중과</b>(§28②). 시행령 §26① 중과 제외 업종은 제외됩니다.</li>'
    +'<li>정률로 산출한 세액이 <b>6,000원</b>보다 적으면 6,000원을 적용합니다(§28① 단서).</li>'
@@ -566,7 +554,7 @@ function cCalc(){
   if(!exempt50) h+='<div class="hint" style="text-align:right;margin-top:2px;">계산식: '+won(base)+'원 × '+(rate*100).toFixed(0)+'% = '+won(acq)+'원</div>';
   h+='<div class="row sub"><div class="rk">지방교육세 · 농어촌특별세<small>자동차 취득분은 비과세(0원)</small></div><div class="rv">0 원</div></div>';
   if(g.reduce>0||g.label){
-    h+='<div class="row"><div class="rk" style="color:var(--teal)">감면 ('+g.label+')<small>'+(g.note||'')+'</small></div><div class="rv" style="color:var(--teal)">− '+won(g.reduce)+' 원</div></div>';
+    h+='<div class="row"><div class="rk" style="color:var(--accent)">감면 ('+g.label+')<small>'+(g.note||'')+'</small></div><div class="rv" style="color:var(--accent)">− '+won(g.reduce)+' 원</div></div>';
     if(g.reduce>0) h+='<div class="hint" style="text-align:right;margin-top:2px;">감면 전 '+won(acq)+'원 → 감면 후 <b>'+won(tot)+'원</b> ('+won(g.reduce)+'원 절감)</div>';
   }
   h+='<div class="total"><span class="tk">신고·납부할 세액</span><span class="tv">'+won(tot)+'<span class="u">원</span></span></div>';
@@ -584,7 +572,7 @@ function cCalc(){
       var lreg = Math.max(lcalc, 15000);          // 최저한세 15,000원
       var minApplied = lcalc < 15000;
       var ledu = Math.floor(lreg*0.20/10)*10;     // 지방교육세 20%
-      h+='<div class="docs" style="border-color:var(--seal)"><h4>등록면허세(등록) — 취득세 면세점 대체</h4>';
+      h+='<div class="docs" style="border-color:var(--notice)"><h4>등록면허세(등록) — 취득세 면세점 대체</h4>';
       h+='<div class="sub">취득가액 50만원 이하는 취득세가 비과세(면세점)이나, 차량 등록을 위해 등록면허세가 부과됩니다.</div>';
       h+='<div class="row" style="padding-top:8px"><div class="rk">등록면허세<small>과표 × '+(lrate*100)+'%'+(minApplied?' → 최저한세 15,000원 적용':'')+'</small></div><div class="rv">'+won(lreg)+' 원</div></div>';
       h+='<div class="row"><div class="rk">지방교육세<small>등록면허세 × 20% · 지방세법 §151</small></div><div class="rv">'+won(ledu)+' 원</div></div>';
@@ -598,17 +586,17 @@ function cCalc(){
     h+='<div class="docs"><div class="sub">지분 이전(취득 지분 '+share+'%)에서는 채권 매입 계산을 제외했습니다.</div></div>';
   }
   if(b){
-    var R=b.R, warnBadge = R.verified ? '<span class="badge">✓ 조례 검증</span>' : '<span class="badge" style="background:var(--seal-soft);color:var(--seal)">⚠ 잠정</span>';
-    h+='<div class="docs" style="border-color:'+(R.verified?'var(--line)':'var(--seal)')+'"><h4>'+R.label+' 채권 매입 '+warnBadge+'</h4>';
-    h+='<div class="row" style="padding-top:0"><div class="rk">채권 매입액<small>'+(b.rate>0?'과표 × '+(b.rate*100)+'% (5천원 단수 버림)':(b.note||'매입 대상 아님'))+'</small></div><div class="rv" style="color:var(--teal)">'+won(b.amt)+' 원</div></div>';
+    var R=b.R, warnBadge = R.verified ? '<span class="badge">✓ 조례 검증</span>' : '<span class="badge" style="background:var(--notice-soft);color:var(--notice)">잠정</span>';
+    h+='<div class="docs" style="border-color:'+(R.verified?'var(--border)':'var(--notice)')+'"><h4>'+R.label+' 채권 매입 '+warnBadge+'</h4>';
+    h+='<div class="row" style="padding-top:0"><div class="rk">채권 매입액<small>'+(b.rate>0?'과표 × '+(b.rate*100)+'% (5천원 단수 버림)':(b.note||'매입 대상 아님'))+'</small></div><div class="rv" style="color:var(--accent)">'+won(b.amt)+' 원</div></div>';
     if(b.note && b.rate>0) h+='<div class="sub" style="margin-top:6px">'+b.note+'</div>';
     if(!R.verified){
-      h+='<div class="sub" style="color:var(--seal)">⚠ 조례 원문 미확인 잠정 요율입니다'+(R.type==='광역시'?' (광역시 도시철도채권은 요율 체계가 달라 특히 확인 필요)':'')+'. 위택스/채권 창구 값과 대조하고, 다르면 해당 조례를 올려주시면 검증값으로 반영합니다.</div>';
+      h+='<div class="sub" style="color:var(--notice)">조례 원문 미확인 잠정 요율입니다'+(R.type==='광역시'?' (광역시 도시철도채권은 요율 체계가 달라 특히 확인 필요)':'')+'. 위택스/채권 창구 값과 대조하고, 다르면 해당 조례를 올려주시면 검증값으로 반영합니다.</div>';
     }
     if(b.amt>0) h+='<div class="sub" style="margin-top:6px">이 금액은 <b>세금이 아니라 채권 매입액</b>입니다. 대부분 바로 되팔며(즉시매도), 그때 실제 부담은 은행 할인율만큼이라 매입액보다 훨씬 적습니다.</div>';
     h+='<div class="sub">※ 공채는 취득세와 별개입니다.</div></div>';
     if(b.amt>0){
-      h+='<div class="total" style="background:#F4F6F9;border-color:var(--line-strong)"><span class="tk" style="color:var(--ink)">오늘 창구에서 필요한 금액</span><span class="tv" style="color:var(--ink);font-size:20px">'+won(tot)+'<span class="u">＋채권 '+won(b.amt)+'원</span></span></div>';
+      h+='<div class="total"><span class="tk" style="color:var(--text-primary)">오늘 창구에서 필요한 금액</span><span class="tv" style="color:var(--text-primary);font-size:20px">'+won(tot)+'<span class="u">＋채권 '+won(b.amt)+'원</span></span></div>';
       h+='<div class="sub" style="text-align:right">취득세 '+won(tot)+'원(납부) + 채권매입 '+won(b.amt)+'원(즉시매도 시 실부담 감소)</div>';
     }
   }
@@ -628,12 +616,12 @@ function cCalc(){
       var interest=tot*0.00022*days, cap=tot*0.75, capped=interest>cap;
       var lp=Math.floor(Math.min(interest,cap)/10)*10;         // 납부지연
       var grand=tot+rp+lp;
-      h+='<div class="dday" style="background:var(--seal-soft);color:var(--seal)">⚠ 신고기한('+dstr+')을 <b>'+days+'일</b> 지나 납부 예정 → 가산세가 붙습니다.</div>';
-      h+='<div class="docs" style="border-color:var(--seal)"><h4 style="color:var(--seal)">⏱ 가산세 (무신고 기준 자동 계산)</h4>';
+      h+='<div class="dday" style="background:var(--notice-soft);color:var(--notice)">신고기한('+dstr+')을 <b>'+days+'일</b> 지나 납부 예정 → 가산세가 붙습니다.</div>';
+      h+='<div class="docs" style="border-color:var(--notice)"><h4 style="color:var(--notice)">가산세 (무신고 기준 자동 계산)</h4>';
       h+='<div class="row" style="padding-top:6px"><div class="rk">본세(감면 후)</div><div class="rv">'+won(tot)+' 원</div></div>';
       h+='<div class="row"><div class="rk">무신고가산세<small>본세 × 20%</small></div><div class="rv">'+won(rp)+' 원</div></div>';
       h+='<div class="row"><div class="rk">납부지연가산세<small>'+days+'일 × 0.022%</small></div><div class="rv">'+won(lp)+' 원</div></div>';
-      h+='<div class="total" style="margin-top:8px"><span class="tk">가산세 포함 총 납부액</span><span class="tv" style="color:var(--seal)">'+won(grand)+'<span class="u">원</span></span></div>';
+      h+='<div class="total" style="margin-top:8px"><span class="tk">가산세 포함 총 납부액</span><span class="tv" style="color:var(--notice)">'+won(grand)+'<span class="u">원</span></span></div>';
       if(capped)h+='<div class="sub">납부지연가산세가 본세 75% 한도로 조정되었습니다.</div>';
       h+='<div class="sub">※ 무신고(20%) 기준입니다. 과소·부정신고 등 다른 유형은 "신고납부분 가산세" 탭에서 계산합니다.</div></div>';
       window._GRANDTOT=grand;
@@ -720,7 +708,7 @@ function onGamyeon(){
   var chk=GAMYEON_CHECK[v], el=document.getElementById('c-gamyeon-check');
   var html = chk ? '<div class="checklist"><div class="ct">신고 전 확인사항</div><ul>'+chk.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>' : '';
   var warn=GAMYEON_WARN[v];
-  if(warn) html += '<div class="gwarn"><div class="ct">⚠ 주의사항</div><ul>'+warn.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
+  if(warn) html += '<div class="gwarn"><div class="ct">주의사항</div><ul>'+warn.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
   el.innerHTML=html;
 }
 var GAMYEON_WARN={
@@ -761,8 +749,8 @@ function selfcheck(){
   else if(car==='fcev'){rec='fcev';label='수소차 감면';}
   else if(car==='light'){rec='light';label='경차 감면';}
   var el=document.getElementById('sc-result');
-  if(!rec){ el.innerHTML='<span style="color:var(--muted)">해당하는 감면이 없어 보입니다(일반 취득세).</span>'; return; }
-  el.innerHTML='<div style="color:var(--teal);font-weight:700">→ '+label+' 대상일 수 있습니다.</div>'
+  if(!rec){ el.innerHTML='<span style="color:var(--text-muted)">해당하는 감면이 없어 보입니다(일반 취득세).</span>'; return; }
+  el.innerHTML='<div style="color:var(--accent);font-weight:700">→ '+label+' 대상일 수 있습니다.</div>'
     +'<button class="btn sm primary" type="button" style="margin-top:6px" onclick="applyRec(\''+rec+'\')">이 감면 적용</button>'
     +'<div class="hint">가능성 안내일 뿐이며, 실제 감면 여부·요건은 창구에서 확인할 수 있습니다.</div>';
 }
@@ -1019,9 +1007,9 @@ function addRow(){
   rid++;var id=rid;
   var so=SEMOK.map(function(s){return '<option value="'+s.v+'">'+s.t+'</option>';}).join('');
   var yo=YEARS.map(function(y){return '<option value="'+y+'"'+(y===2025?' selected':'')+'>'+y+'년분</option>';}).join('');
-  var d=document.createElement('div');d.className='card';d.style.padding='15px 16px';d.dataset.id=id;
-  d.innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="color:var(--teal);font-size:12.5px">체납 '+id+'</b><button class="btn sm" onclick="rmRow('+id+')">✕</button></div>'
-    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+  var d=document.createElement('div');d.className='card debt';d.dataset.id=id;
+  d.innerHTML='<div class="debt-h"><b>체납 '+id+'</b><button type="button" class="btn sm" aria-label="삭제" onclick="rmRow('+id+')">✕</button></div>'
+    +'<div class="pair">'
     +'<div><label class="lbl">세목</label><select id="r'+id+'-semok" onchange="onSemok('+id+');recalcGozi()">'+so+'</select></div>'
     +'<div id="r'+id+'-yw"><label class="lbl">과세연도</label><select id="r'+id+'-year" onchange="recalcGozi()">'+yo+'</select></div>'
     +'<div id="r'+id+'-gw" class="hidden"><label class="lbl">적용 체계</label><select id="r'+id+'-gu" onchange="recalcGozi()"><option value="0">신 납부지연가산세</option><option value="1">구 가산금</option></select></div>'
@@ -1038,7 +1026,7 @@ function recalcGozi(){
     var id=r.dataset.id;var semok=document.getElementById('r'+id+'-semok').value;
     var tax=Number((document.getElementById('r'+id+'-tax').value||'').replace(/[^0-9]/g,''))||0;var due=dval('r'+id+'-due');
     var isOld = semok==='etc' ? document.getElementById('r'+id+'-gu').value==='1' : Number(document.getElementById('r'+id+'-year').value)<2024;
-    var badge='<span class="badge" style="background:'+(isOld?'var(--seal-soft)':'var(--teal-soft)')+';color:'+(isOld?'var(--seal)':'var(--teal)')+'">'+(isOld?'구 가산금':'납부지연가산세')+'</span>';
+    var badge='<span class="badge" style="background:'+(isOld?'var(--notice-soft)':'var(--accent-soft)')+';color:'+(isOld?'var(--notice)':'var(--accent)')+'">'+(isOld?'구 가산금':'납부지연가산세')+'</span>';
     var res=document.getElementById('r'+id+'-res');
     if(!pay){res.innerHTML=badge;return;}
     if(!tax||!due||pay<=due){res.innerHTML=badge+'<div class="hint">세액·납부기한 입력(납기 이내면 가산세 없음)</div>';return;}
@@ -1046,7 +1034,7 @@ function recalcGozi(){
     var mr=isOld?0.0075:0.0066,th=isOld?300000:450000,applyM=tax>=th;
     var monthly=applyM?Math.floor(tax*mr*months/10)*10:0;var pen=first+monthly;
     sT+=tax;sP+=pen;vc++;
-    res.innerHTML=badge+'<div class="row" style="border:0;padding:6px 0 0"><div class="rk" style="font-size:12px;color:var(--muted)">최초 3% '+won(first)+' + '+(applyM?(isOld?'중가산금':'월가산')+' '+(mr*100).toFixed(2)+'%×'+months+'개월 '+won(monthly):'월가산 미적용(45만/30만 미만)')+'</div><div class="rv">'+won(tax+pen)+' 원</div></div>';
+    res.innerHTML=badge+'<div class="row" style="border:0;padding:6px 0 0"><div class="rk" style="font-size:12px;color:var(--text-muted)">최초 3% '+won(first)+' + '+(applyM?(isOld?'중가산금':'월가산')+' '+(mr*100).toFixed(2)+'%×'+months+'개월 '+won(monthly):'월가산 미적용(45만/30만 미만)')+'</div><div class="rv">'+won(tax+pen)+' 원</div></div>';
   });
   var b=document.getElementById('grand-body');
   if(!pay||vc===0){b.innerHTML='<div class="empty"><b>가산세 산출 대기</b>납부 예정일과 체납 건을 입력하면<br>가산세가 표시됩니다.</div>';return;}
@@ -1097,6 +1085,10 @@ function onTarget(){
   }
   if(t==='machine') mCalc();
   if(t==='moto') mtCalc();
+  if(!document.getElementById('m-chwi').classList.contains('hidden')){
+    document.getElementById('sticky-total').style.display='none';
+    ({car:cCalc,machine:mCalc,moto:mtCalc}[t])();
+  }
 }
 
 /* ===== 기계장비 취득세 ===== */
@@ -1200,13 +1192,13 @@ function onGamyeonG(prefix, recalc){
   var info=document.getElementById(prefix+'-gamyeon-info');
   var html = GAMYEON_REQ[v]?'<div class="hint">'+GAMYEON_REQ[v]+'</div>':'';
   var chk=GAMYEON_CHECK[v]; if(chk) html+='<div class="checklist"><div class="ct">신고 전 확인사항</div><ul>'+chk.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
-  var w=GAMYEON_WARN[v]; if(w) html+='<div class="gwarn"><div class="ct">⚠ 주의사항</div><ul>'+w.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
+  var w=GAMYEON_WARN[v]; if(w) html+='<div class="gwarn"><div class="ct">주의사항</div><ul>'+w.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
   info.innerHTML=html;
   if(recalc) recalc();
 }
 function gamyeonRow(g){
   if(!(g.reduce>0||g.label)) return '';
-  var h='<div class="row"><div class="rk" style="color:var(--teal)">감면 ('+g.label+')<small>'+(g.note||'')+'</small></div><div class="rv" style="color:var(--teal)">− '+won(g.reduce)+' 원</div></div>';
+  var h='<div class="row"><div class="rk" style="color:var(--accent)">감면 ('+g.label+')<small>'+(g.note||'')+'</small></div><div class="rv" style="color:var(--accent)">− '+won(g.reduce)+' 원</div></div>';
   if(g.reduce>0 && typeof g.acq==='number') h+='<div class="hint" style="text-align:right;margin-top:2px;">감면 전 '+won(g.acq)+'원 → 감면 후 <b>'+won(g.pay)+'원</b> ('+won(g.reduce)+'원 절감)</div>';
   return h;
 }
@@ -1229,7 +1221,7 @@ function mCalc(){
     var nm = mSelected && mSelected.k ? mSelected.k : null;
     kn.innerHTML = kind==='unreg' ? '<b>등록대상이 아닌 기계장비</b> · 세율 2% (교육세 없음)'
       : nm ? ('<b>'+nm+'</b> → '+(kind==='dump'?'덤프·믹서트럭 · 세율 3% (교육세·농특세 없음)':'등록대상 건설기계 · 세율 3% (교육세·농특세 부과)'))
-           : '기종을 선택하면 자동 판정됩니다. <span style="color:var(--muted)">(기본: 등록대상 건설기계 3%)</span>';
+           : '기종을 선택하면 자동 판정됩니다. <span style="color:var(--text-muted)">(기본: 등록대상 건설기계 3%)</span>';
   }
   var rate = (kind==='unreg') ? TAX_RULES.acqMachine.unregistered : TAX_RULES.acqMachine.registered;
   var exempt50=base<=500000;
@@ -1418,7 +1410,11 @@ function searchData(arr,q,type,limit){
     if(hay.indexOf(q)>=0){ out.push(v); n++; } }
   return out;
 }
-function palGo(i){ if(palResults[i]){ palResults[i].go(); closePalette(); } }
+function palGo(i){
+  if(!palResults[i]) return;
+  if(!document.body.classList.contains('in-app')) enter('chwi');  // 첫 화면에서 검색한 경우
+  palResults[i].go(); closePalette();
+}
 function palGoVehicle(v,target){
   sw('chwi'); pick('c-target',target,onTarget);
   if(target==='car'){
@@ -1472,7 +1468,7 @@ function renderRecent(){
   card.classList.remove('hidden');
   box.innerHTML=list.map(function(r,i){
     var head=(r.t.split('\n').find(function(l){return l.indexOf('신고·납부할')>=0;})||r.t.split('\n')[0]||'').trim();
-    return '<details style="border:1px solid var(--line);border-radius:9px;margin-bottom:6px;"><summary style="padding:9px 12px;cursor:pointer;font-size:12.5px;"><b>'+r.d+'</b> · '+head.slice(0,60)+'</summary><pre style="margin:0;padding:10px 12px;font-size:11.5px;white-space:pre-wrap;font-family:inherit;color:var(--muted);border-top:1px solid var(--line);">'+r.t+'</pre></details>';
+    return '<details class="rec"><summary><b>'+r.d+'</b> · '+head.slice(0,60)+'</summary><pre>'+r.t+'</pre></details>';
   }).join('');
 }
 function clearRecent(){
@@ -1622,8 +1618,8 @@ function ddayPenaltyHtml(acqDateId, tot){
     var interest=tot*0.00022*days, cap=tot*0.75, capped=interest>cap;
     var lp=Math.floor(Math.min(interest,cap)/10)*10;
     var grand=tot+rp+lp;
-    var h='<div class="dday" style="border-left:2px solid var(--seal)">⚠ 신고기한('+dstr+')을 <b>'+days+'일</b> 지나 납부 예정 → 가산세가 부과됩니다.</div>';
-    h+='<div class="docs" style="border-color:var(--seal)"><h4>가산세 (무신고 기준)</h4>';
+    var h='<div class="dday" style="border-left:2px solid var(--notice)">신고기한('+dstr+')을 <b>'+days+'일</b> 지나 납부 예정 → 가산세가 부과됩니다.</div>';
+    h+='<div class="docs" style="border-color:var(--notice)"><h4>가산세 (무신고 기준)</h4>';
     h+='<div class="row" style="padding-top:6px"><div class="rk">본세(감면 후)</div><div class="rv">'+won(tot)+' 원</div></div>';
     h+='<div class="row"><div class="rk">무신고가산세<small>본세 × 20%</small></div><div class="rv">'+won(rp)+' 원</div></div>';
     h+='<div class="row"><div class="rk">납부지연가산세<small>'+days+'일 × 0.022%</small></div><div class="rv">'+won(lp)+' 원</div></div>';
@@ -1636,15 +1632,42 @@ function ddayPenaltyHtml(acqDateId, tot){
   return '<div class="dday">신고·납부 기한: <b>'+dstr+'</b>까지 (D-'+dleft+'). 오늘 신고·납부하면 가산세가 없습니다.</div>';
 }
 
+/* 모바일 하단 결과 막대 — 화면에 표시된 최종 합계를 그대로 옮겨 보여줌 */
+var RESULT_BOX={auto:'au-result',deung:'d-result',jae:'j-result',gozi:'grand-body',shingo:'s-result'};
+function activeResultBox(){
+  if(!document.getElementById('m-chwi').classList.contains('hidden')) return document.getElementById({car:'c-result',machine:'mc-result',moto:'mt-result'}[pressed('c-target')]);
+  for(var k in RESULT_BOX){ if(!document.getElementById('m-'+k).classList.contains('hidden')) return document.getElementById(RESULT_BOX[k]); }
+  return null;
+}
+function setSticky(label, text){
+  var bar=document.getElementById('sticky-total');
+  document.getElementById('st-label').textContent=label;
+  document.getElementById('st-value').textContent=text;
+  bar.style.display='';
+}
 function updateSticky(label, amount){
   var bar=document.getElementById('sticky-total');
   if(!bar) return;
   var onChwi = !document.getElementById('m-chwi').classList.contains('hidden');
-  if(!onChwi || !(amount>=0) || amount===null){ bar.style.display='none'; return; }
-  document.getElementById('st-label').textContent=label;
-  document.getElementById('st-value').textContent=Number(amount).toLocaleString('ko-KR')+'원';
-  bar.style.display='';
+  if(!onChwi){ syncSticky(); return; }
+  if(!(amount>=0) || amount===null){ bar.style.display='none'; return; }
+  setSticky(label, Number(amount).toLocaleString('ko-KR')+'원');
 }
+function syncSticky(){
+  var box=activeResultBox(), bar=document.getElementById('sticky-total');
+  if(!document.body.classList.contains('in-app') || !box){ bar.style.display='none'; return; }
+  if(box.id==='c-result'||box.id==='mc-result'||box.id==='mt-result') return;
+  var t=box.querySelector('.result-total');
+  if(t){ setSticky(t.querySelector('.result-total-label').textContent, t.querySelector('.result-total-value').textContent); return; }
+  var all=box.querySelectorAll('.total'), l=all[all.length-1];
+  if(!l){ bar.style.display='none'; return; }
+  setSticky(l.querySelector('.tk').textContent, l.querySelector('.tv').textContent);
+}
+function scrollToResult(){ var b=activeResultBox(); if(b) b.parentNode.scrollIntoView({behavior:'smooth',block:'start'}); }
+['au-result','d-result','j-result','grand-body','s-result'].forEach(function(id){
+  new MutationObserver(syncSticky).observe(document.getElementById(id),{childList:true});
+});
+document.getElementById('sticky-total').addEventListener('keydown',function(e){ if(e.key==='Enter') scrollToResult(); });
 
 /* 날짜 입력: 연도 4자리 제한 (브라우저 기본은 6자리까지 허용됨) */
 function clampDateInputs(){
@@ -1829,7 +1852,7 @@ function autoCalc(){
     var needApply=(ntx==='export'||ntx==='disaster'||ntx==='scrap');
     var hh='<div class="receipt-head">자동차세 산정</div>';
     hh+='<div class="row"><div class="rk">비과세 사유<small>'+ntxNm+'</small></div><div class="rv">§126</div></div>';
-    hh+='<div class="total"><span class="tk">납부할 자동차세</span><span class="tv" style="color:var(--teal)">0<span class="u">원</span></span></div>';
+    hh+='<div class="total"><span class="tk">납부할 자동차세</span><span class="tv" style="color:var(--accent)">0<span class="u">원</span></span></div>';
     hh+='<div class="info"><b>비과세 대상</b>입니다 — 자동차세를 부과하지 않습니다(지방세법 §126, 시행령 §121).'+(needApply?' 다만 이 사유는 <b>증빙서류를 갖춰 시장·군수·구청장에게 신청</b>해야 적용됩니다(령 §121③).':'')+'</div>';
     hh+='<div class="result-actions"><button type="button" onclick="copyResult()">복사</button><button type="button" onclick="window.print()">인쇄</button></div>';
     box.innerHTML=hh; window._RESULTTEXT=box.innerText; updateSticky('자동차세 (비과세)', 0);
@@ -1941,7 +1964,7 @@ function autoCalc(){
       h+='<div class="row" style="padding-top:6px"><div class="rk">연세액</div><div class="rv">'+won(annual)+' 원</div></div>';
       h+='<div class="row"><div class="rk">과세기간<small>'+evNm+'</small></div><div class="rv" style="font-size:12.5px">'+dd.period+'</div></div>';
       h+='<div class="row"><div class="rk">보유일수<small>'+(byHalf?'기분별 일할 · 영 §126 단서':dd.Y+'년 '+dd.total+'일 기준')+'</small></div><div class="rv">'+dd.days+'일</div></div>';
-      h+='<div class="total" style="margin-top:10px"><span class="tk">'+({buy:'매수인 납부세액',sell:'매도인 납부세액',new:'신규등록분 납부세액',scrap:'말소분 납부세액'}[pressed('au-mode')]||'일할 납부세액')+'</span><span class="tv" style="color:var(--teal)">'+won(prorated)+'<span class="u">원</span></span></div>';
+      h+='<div class="total" style="margin-top:10px"><span class="tk">'+({buy:'매수인 납부세액',sell:'매도인 납부세액',new:'신규등록분 납부세액',scrap:'말소분 납부세액'}[pressed('au-mode')]||'일할 납부세액')+'</span><span class="tv" style="color:var(--accent)">'+won(prorated)+'<span class="u">원</span></span></div>';
       if(buseng) h+='<div class="sub">일할세액 2,000원 미만 → 소액부징수(0원).</div>';
       // 매도/매수: 양 당사자 안분 내역 동시 표시
       if(pressed('au-mode')==='sell'||pressed('au-mode')==='buy'){
@@ -1968,10 +1991,10 @@ function autoCalc(){
         var pm=document.getElementById('au-prepaid-month').value, pd=prepayDiscount(pm,annual,half2,dd.Y), pr=annual?pd/annual:0;
         var paid=annual-pd;
         var refund=paid-prorated; if(refund<0) refund=0;
-        h+='</div><div class="docs" style="margin-top:20px;border-color:var(--teal)"><h4>연납 환급액</h4>';
+        h+='</div><div class="docs" style="margin-top:20px;border-color:var(--accent)"><h4>연납 환급액</h4>';
         h+='<div class="row" style="padding-top:6px"><div class="rk">이미 낸 연납액<small>'+pm+'월 연납 · 공제 '+(pr*100).toFixed(2)+'% 적용</small></div><div class="rv">'+won(paid)+' 원</div></div>';
         h+='<div class="row"><div class="rk">보유기간 해당분<small>'+dd.days+'일분</small></div><div class="rv">−'+won(prorated)+' 원</div></div>';
-        h+='<div class="total" style="margin-top:10px"><span class="tk">환급 예상액</span><span class="tv" style="color:var(--teal)">'+won(refund)+'<span class="u">원</span></span></div>';
+        h+='<div class="total" style="margin-top:10px"><span class="tk">환급 예상액</span><span class="tv" style="color:var(--accent)">'+won(refund)+'<span class="u">원</span></span></div>';
         h+='<div class="sub">말소·이전등록일 기준으로 관할 지자체가 환부결정 후 지급합니다(위택스 환급신청 가능).</div>';
       }
       h+='<div class="sub">양도일 당일은 양수인 부담입니다. 확정 세액은 위택스에서 확인합니다.</div></div>';
@@ -1980,7 +2003,7 @@ function autoCalc(){
     h+='<div class="docs" style="margin-top:20px"><h4>'+taxYear+'년 연납 적용</h4>';
     h+='<div class="row" style="padding-top:6px"><div class="rk">연세액</div><div class="rv">'+won(annual)+' 원</div></div>';
     h+='<div class="row"><div class="rk">연납 공제<small>'+pv+'월 · '+(prate*100).toFixed(2)+'%</small></div><div class="rv">−'+won(discount)+' 원</div></div>';
-    h+='<div class="total" style="margin-top:10px"><span class="tk">연납 납부액</span><span class="tv" style="color:var(--teal)">'+won(payable)+'<span class="u">원</span></span></div></div>';
+    h+='<div class="total" style="margin-top:10px"><span class="tk">연납 납부액</span><span class="tv" style="color:var(--accent)">'+won(payable)+'<span class="u">원</span></span></div></div>';
   } else {
     var h1=half1, h2=half2;
     h+='<div class="docs" style="margin-top:20px"><h4>기분별 납부 안내</h4>';
@@ -2035,11 +2058,11 @@ function autoCalc(){
     } else {
       var cut = rate50 ? Math.floor(annual*0.5/10)*10 : annual;
       var after = annual-cut;
-      h+='<div class="docs" style="margin-top:20px;border-color:var(--teal)"><h4>'+rNm+' 적용</h4>';
+      h+='<div class="docs" style="margin-top:20px;border-color:var(--accent)"><h4>'+rNm+' 적용</h4>';
       h+='<div class="row" style="padding-top:6px"><div class="rk">감면 전 연세액<small>'+reason+'</small></div><div class="rv">'+won(annual)+' 원</div></div>';
       h+='<div class="row"><div class="rk">'+(rate50?'50% 경감':'전액면제')+'</div><div class="rv">−'+won(cut)+' 원</div></div>';
-      h+='<div class="total" style="margin-top:10px"><span class="tk">감면 후 납부세액</span><span class="tv" style="color:var(--teal)">'+won(after)+'<span class="u">원</span></span></div>';
-      h+='<div class="sub">⚠ 등록일부터 <b>1년 이내</b>에 사망·혼인·해외이민·운전면허취소 등 부득이한 사유 없이 소유권을 이전하거나 세대를 분가하면 <b>면제세액이 추징</b>됩니다. 감면은 시·군·구청 신청이 필요합니다.</div></div>';
+      h+='<div class="total" style="margin-top:10px"><span class="tk">감면 후 납부세액</span><span class="tv" style="color:var(--accent)">'+won(after)+'<span class="u">원</span></span></div>';
+      h+='<div class="sub">등록일부터 <b>1년 이내</b>에 사망·혼인·해외이민·운전면허취소 등 부득이한 사유 없이 소유권을 이전하거나 세대를 분가하면 <b>면제세액이 추징</b>됩니다. 감면은 시·군·구청 신청이 필요합니다.</div></div>';
       updateSticky('감면 후 자동차세', after);
     }
   }
@@ -2055,7 +2078,7 @@ function autoCalc(){
     ['연납 공제', (pressed('au-mode')==='prepay'&&prate>0)?((prate*100).toFixed(2)+'%'):'미적용'],
     ['비과세·감면', (relief&&relief!=='none')?'신청 대상':'없음']
   ], document.getElementById('au-eventdate').value||null);
-  h+='<div class="docs" style="margin-top:24px"><h4>참고</h4><ul style="margin:6px 0 0;padding-left:16px;font-size:12px;color:var(--muted);line-height:1.85;">'
+  h+='<div class="docs" style="margin-top:24px"><h4>참고</h4><ul>'
    +'<li>본 계산은 <b>개산(참고용)</b>이며, 실제 부과액은 차량 등록정보·과세기준일에 따라 달라질 수 있습니다.</li>'
    +'<li>비과세·감면 대상 여부는 <b>별도 확인·신청</b>이 필요합니다(관할 시·군·구청).</li>'
    +'<li>연납 공제율·차령 반영률은 매년 개정될 수 있으며, 지자체 조례로 표준세율의 50%까지 가감될 수 있습니다(§127③).</li>'
